@@ -15,7 +15,7 @@ npm run demo
 npm run preview
 ```
 
-Open `http://127.0.0.1:4174`. Accept the race contract, collect the nine numbered checkpoints in any order before the 15-minute clock ends. Duplicate checkpoints do not count. The clue stage advances every 20 seconds without a discovery, and the next discovery resets it. Completed times appear in a local leaderboard alongside two SDK achievement counters (first finish and three finishes); reloading the page loses local state. Press Ctrl+C in the terminal to stop the server. `npm run demo` runs a deterministic CLI scenario; `npm test` builds TypeScript and runs Node tests.
+Open `http://127.0.0.1:4174`. Accept the race contract, collect the nine numbered checkpoints in any order before the 15-minute clock ends. Duplicate checkpoints do not count. The clue stage advances every 20 seconds without a discovery, and the next discovery resets it. Completed times appear in a local leaderboard alongside the actual five SDK achievement definitions; reloading the page loses local state. Press Ctrl+C in the terminal to stop the server. `npm run demo` runs a deterministic CLI scenario; `npm test` builds TypeScript and runs Node tests.
 
 This is not the native SBR. Sharpy's native SBR uses its own authenticated routes, state and server-validated race progress. The public example has original generic content; no native maps, locations, art, music, lore, ranking records, or production reward authority. It is not a way of unlocking achievements in real Sharpy.
 
@@ -57,34 +57,34 @@ console.log(activity.getViews(), activity.getAvailability());
 console.log(activity.isAvailable(false));
 ```
 
-`sharpy.activities.newActivity(id)` returns a fluent builder (`setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setRequiresAccount`, `setPermanent` or `setSeasonal`, `build`). `openManifest()` validates existing JSON without launching its entrypoint. `tryOpenManifest()` returns null on invalid metadata. `toJSON()` returns a copy.
+`sharpy.activities.newActivity(id)` returns a fluent builder (`setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setScopes`, `setPermanent` or `setSeasonal`, `build`). `openManifest()` validates existing JSON without launching its entrypoint. `tryOpenManifest()` returns null on invalid metadata. `toJSON()` returns a copy.
 
-### Achievements and network declarations (SDK 0.5.0)
+### Achievements and network declarations (SDK 0.7.0)
 
-This example pins the publicly available `@sharpichka/sdk@0.5.0`. Its local preview demonstrates these APIs without connecting to the production runtime. Consult the lockfile for the exact installed version.
+This example pins the publicly available `@sharpichka/sdk@0.7.0`. Its local preview demonstrates these APIs without connecting to the production runtime. Consult the lockfile for the exact installed version.
 
 ```ts
-import { sharpy } from '@sharpichka/sdk/achievements';
+import achievements from '@sharpichka/sdk/achievements';
+import { FRONTIER_ACHIEVEMENT_DEFINITIONS } from '../../src/frontier-achievements.js';
 
-const finished = sharpy.achievements.newAchievement('first-race')
-  .title({ en: 'First finish', ru: 'Первый финиш' })
-  .description({ en: 'Complete one race', ru: 'Завершите забег' })
-  .counter(1).build();
-const catalog = sharpy.achievements.catalog([finished] as const);
+const catalog = achievements.catalog(FRONTIER_ACHIEVEMENT_DEFINITIONS);
 const reader = catalog.read({
-  async getState() {
-    // Demo only; a trusted authenticated host supplies production state.
-    return { progress: 0, unlocked: false, unlockedAt: null };
+  async getState(id) {
+    // Fixture only; an authenticated host supplies production state.
+    if (id !== 'frontier-race') return { progress: 0, unlocked: false, unlockedAt: null };
+    return { progress: 0, unlocked: true, unlockedAt: '2026-03-01T10:00:00.000Z' };
   },
 });
-console.log(await reader.getAchievement('first-race'));
-console.log(await reader.getProgress('first-race'));
-console.log(await reader.isUnlocked('first-race'));
+console.log(await reader.getAchievement('frontier-race'));
+console.log(await reader.getProgress('frontier-race')); // 0
+console.log(await reader.isUnlocked('frontier-race')); // true: finished without a medal
 ```
+
+The editable declarations are `src/frontier-achievements.json`. Build copies them into the review manifest. The TypeScript rule files contain the actual native conditions: finish without a medal unlocks at rank 0; ranks 1–3 represent bronze/silver/gold; separate medal achievements are exact, and relics are items. The host-only evaluator operates on verified completion evidence and never writes or grants. The demo projects local history only.
 
 The read adapter is not an issuer. `connectHost()` is for trusted adapters; mutations need the host's independent authorization, operation IDs and idempotent persistence. Reaching a local threshold does not automatically award any platform achievement.
 
-Activity SDK 0.5 declares optional `network` matching Panels: `images`, `media`, and `http` entries with exact `url` and allowed `methods` (`GET`, `POST`). The default is no network. Use `builder.setNetwork({images: [], media: [], http: []})`; `activity.getNetwork()` returns a defensive copy. Example manifest fragment:
+Activity SDK 0.7 declares optional `network` matching Panels: `images`, `media`, and `http` entries with exact `url` and allowed `methods` (`GET`, `POST`). The default is no network. Use `builder.setNetwork({images: [], media: [], http: []})`; `activity.getNetwork()` returns a defensive copy. Example manifest fragment:
 
 ```json
 {"network":{"images":[],"media":[],"http":[]}}
@@ -92,9 +92,9 @@ Activity SDK 0.5 declares optional `network` matching Panels: `images`, `media`,
 
 A compatible host must separately validate and review exact HTTPS URLs and method categories. The declaration itself never authorizes fetch, scripts, media, or access to user data. The public activity runtime remains disabled; the optional admin Worker preview admits only empty network declarations.
 
-## Worker contract (SDK 0.5)
+## Worker contract (SDK 0.7)
 
-The runtime marker is in `sharpy.activity.package.json`, not the v1 activity manifest. Build a single classic Worker and review its exact bundle. The host passes only the activity ID and declared view; render a bounded tree, receive button presses, and never rely on client state for platform rewards.
+The runtime marker is in `sharpy.activity.package.json`, not the v2 activity manifest. Build a single classic Worker and review its exact bundle. The host passes only the activity ID and declared view; render a bounded tree, receive button presses, and never rely on client state for platform rewards.
 
 ```ts
 import { sharpy, type ActivityWorkerTransport } from '@sharpichka/sdk/activities';

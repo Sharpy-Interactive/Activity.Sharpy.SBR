@@ -1,5 +1,5 @@
 import activityWorker, { type ActivityWorkerApp, type ActivityWorkerTransport } from '@sharpichka/sdk/activity-worker';
-import { localAchievementReader } from '../demo/achievements.js';
+import { localAchievementReader, raceAchievements } from '../demo/achievements.js';
 import { LocalRaceHost } from '../demo/activity.js';
 
 // A self-contained worker activity: it has local demo state only. The injected
@@ -19,14 +19,18 @@ async function render(app:ActivityWorkerApp){
   if(rendering)return;rendering=true;
   try{
     const state=host.overview(Date.now());
-    const [first,three]=await Promise.all([achievements.getProgress('first-race'),achievements.getProgress('three-races')]);
-    const fingerprint=JSON.stringify([state.status,state.clock,state.found,state.clueStage,state.history,first,three]);
+    const entries=await Promise.all(raceAchievements.list().map(definition=>achievements.getAchievement(definition.id)));
+    const fingerprint=JSON.stringify([state.status,state.clock,state.found,state.clueStage,state.history,entries.map(entry=>entry.state)]);
     if(fingerprint===lastRender)return;lastRender=fingerprint;
     const view=worker.view().addHeading('Frontier race').addText(`${state.clock} · ${state.status} · ${state.found.length}/${state.total} checkpoints`).addText(`Clue stage ${state.clueStage}`);
     view.addButton('start',state.status==='ready'?'Accept the challenge':'Start another race',state.status==='running');
     for(let start=0;start<state.total;start+=3){const row=worker.view('row');for(let i=start;i<Math.min(start+3,state.total);i++)row.addButton('checkpoint-'+i,`Checkpoint ${i+1}`,state.status!=='running'||state.found.includes(i));view.addNode(row);}
     view.addHeading('Local best times').addText(state.leaderboard.slice(0,5).join(' · ')||'No completed races yet');
-    view.addHeading('Local achievements').addText(`First finish: ${first}/1`).addText(`Three finishes: ${three}/3`);
+    view.addHeading('Local achievement projection (no Sharpy grants)');
+    for(const {definition,state:achievementState} of entries){
+      const title=typeof definition.title==='string'?definition.title:definition.title.en;
+      view.addText(`${title}: ${achievementState.progress}/${definition.progress.target}${achievementState.unlocked?' ✓':''}`);
+    }
     app.render(view);
   }finally{rendering=false;}
 }

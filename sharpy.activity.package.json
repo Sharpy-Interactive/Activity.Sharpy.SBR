@@ -9,8 +9,8 @@
     {
       "path": "dist/worker/activity.js",
       "mime": "text/javascript",
-      "size": 35409,
-      "sha256": "8e8dbac60167ef96f328ce68482b81873c5095507cb9ab3ed554a632610db325"
+      "size": 40811,
+      "sha256": "3d22c215cb0e7382e9f6124fe59dfc2de4b2918369a01a73a3a2e6b19064cf08"
     },
     {
       "path": "worker/document.html",

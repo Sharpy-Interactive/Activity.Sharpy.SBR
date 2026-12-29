@@ -30,6 +30,6 @@ test('actual bundled Worker runs local race and achievements through exact SDK p
   thread.postMessage({kind:'init',context:{activityId:'frontier-race-example',view:'overview'}});await wait(has('Frontier race'));
   thread.postMessage({kind:'event',id:'start',action:'press'});await wait(has('running · 0/9'));
   for(let i=0;i<9;i++){thread.postMessage({kind:'event',id:'checkpoint-'+i,action:'press'});await wait(has(`${i+1}/9 checkpoints`));}
-  await wait(has('First finish: 1/1'));assert(has('Three finishes: 1/3')(last));
+  await wait(has('Frontier race: 3/3'));assert(has('Steel Ball Run: 1/1')(last));assert(has('Gold medalist: 1/1')(last));assert(has('Silver medalist: 0/1')(last));assert(has('Bronze medalist: 0/1')(last));
  }finally{await thread.terminate();}
 });

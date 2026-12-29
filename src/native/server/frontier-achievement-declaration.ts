@@ -1,25 +1,74 @@
-/** Metadata for the trusted first-party SBR adapter. Not the example Worker,
- * not admission or consent evidence, and never an alternative storage key. */
+import {
+  FRONTIER_ACHIEVEMENT_DEFINITIONS, frontierAchievementDefinition, FRONTIER_MEDAL_RANK,
+  isFrontierAchievementTier, type FrontierAchievementTier,
+} from '../../frontier-achievements.js';
+import { frontierCompletionKeys } from './frontier-collectible-rules.js';
+
+/** Trusted first-party adapter metadata. Not admission or consent evidence;
+ * never an alternative storage key, and never an executable grant. */
 export const FRONTIER_ACHIEVEMENT_DECLARATION = Object.freeze({
-    storageKey: 'frontier_race',
-    definition: Object.freeze({
-        id: 'frontier-race',
-        title: Object.freeze({ en: 'Frontier race', ru: 'Забег SBR', uk: 'Забіг SBR', be: 'Забег SBR' }),
-        description: Object.freeze({ en: 'Complete a Frontier race.', ru: 'Завершить забег SBR.', uk: 'Завершити забіг SBR.', be: 'Завяршыць забег SBR.' }),
-        // Existing medal rank: 0 none, 1 bronze, 2 silver, 3 gold.
-        progress: Object.freeze({ kind: 'counter', target: 3 }),
-    }),
-    scopes: Object.freeze([
-        'activity:launch:account',
-        'achievements:definitions:read:activity',
-        'achievements:definitions:create:activity',
-        'achievements:progress:read:self',
-        'achievements:progress:write:self',
-        'achievements:unlock',
-    ] as const),
-    scopeJustifications: Object.freeze({
-        'achievements:definitions:create:activity': 'Describe the existing Frontier race achievement in reviewed activity metadata; keep its original storage key.',
-        'achievements:progress:write:self': 'Record only the authenticated racer’s strictly improved medal rank from a server-verified completed race.',
-        'achievements:unlock': 'Mark the authenticated racer’s first server-verified complete race, including a finish without a medal.',
-    }),
+  storageKey: 'frontier_race',
+  definition: frontierAchievementDefinition('frontier-race'),
+  definitions: FRONTIER_ACHIEVEMENT_DEFINITIONS,
+  scopes: Object.freeze([
+    'activity:launch:account',
+    'achievements:definitions:read:activity',
+    'achievements:definitions:create:activity',
+    'achievements:progress:read:self',
+    'achievements:progress:write:self',
+    'achievements:unlock',
+  ] as const),
+  scopeJustifications: Object.freeze({
+    'achievements:definitions:create:activity': 'Describe the existing Frontier race achievement in reviewed activity metadata; keep its original storage key.',
+    'achievements:progress:write:self': 'Record only the authenticated racer’s strictly improved medal rank from a server-verified completed race.',
+    'achievements:unlock': 'Mark the authenticated racer’s first server-verified complete race, including a finish without a medal.',
+  }),
 } as const);
+
+export interface FrontierCompletionEvidence {
+  status: unknown;
+  medal: unknown;
+  findingsCount: unknown;
+  finishedAt: unknown;
+}
+export interface FrontierCompletionDecision {
+  readonly global: Readonly<{
+    storageKey: 'frontier_race';
+    tier: FrontierAchievementTier;
+    progress: number;
+    unlocked: true;
+    shouldUpgrade: boolean;
+    notificationKey: string;
+    notificationTitle: string;
+    achievedAt: Date;
+  }>;
+  readonly collectibleKeys: readonly string[];
+}
+/**
+ * Only the trusted host passes the completed race after its successful atomic
+ * transition. The caller must enforce owner, deadline, reveal and discovery
+ * authority before calling this pure helper. A proposal is not permission:
+ * the host must compare-and-set the current row and notify only its winner.
+ */
+export function evaluateFrontierCompletion(evidence: FrontierCompletionEvidence, currentTier: unknown): FrontierCompletionDecision | null {
+  const { status, medal, findingsCount, finishedAt } = evidence;
+  if (status !== 'completed' || findingsCount !== 9 || !isFrontierAchievementTier(medal) ||
+      !(finishedAt instanceof Date) || !Number.isFinite(finishedAt.getTime()) ||
+      (currentTier !== null && !isFrontierAchievementTier(currentTier))) return null;
+  const progress = FRONTIER_MEDAL_RANK[medal];
+  return Object.freeze({
+    global: Object.freeze({
+      storageKey: 'frontier_race',
+      tier: medal,
+      progress,
+      unlocked: true,
+      // First finish unlocks even when progress is zero. An equal/lower medal
+      // does not change achievedAt/bestRunId or emit notification.
+      shouldUpgrade: currentTier === null || progress > FRONTIER_MEDAL_RANK[currentTier],
+      notificationKey: `frontier_race_${medal}`,
+      notificationTitle: `Frontier · ${medal}`,
+      achievedAt: new Date(finishedAt.getTime()),
+    }),
+    collectibleKeys: Object.freeze(frontierCompletionKeys(medal)),
+  });
+}

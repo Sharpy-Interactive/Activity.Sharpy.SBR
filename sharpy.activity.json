@@ -39,20 +39,43 @@
     "achievements:unlock"
   ],
   "scopeJustifications": {
-    "achievements:definitions:create:activity": "Declare this activity’s two reviewed, activity-owned completion counters.",
-    "achievements:progress:write:self": "Record the signed-in player’s own verified completed runs only through an authorized host; this demo only updates local memory.",
-    "achievements:unlock": "Unlock the signed-in player’s own completion counters only after host verification; the isolated demo has no grant authority."
+    "achievements:definitions:create:activity": "Declare this activity’s existing race completion and exact-medal achievements as reviewed metadata.",
+    "achievements:progress:write:self": "Record the signed-in player’s own server-verified medal progression. This demo only reads its local simulation.",
+    "achievements:unlock": "Unlock only the signed-in player’s verified completed race and exact medal achievements. The isolated demo has no grant authority."
   },
   "achievements": [
     {
-      "id": "first-race",
+      "id": "frontier-race",
       "title": {
-        "en": "First finish",
-        "ru": "Первый финиш"
+        "en": "Frontier race",
+        "ru": "Забег SBR",
+        "uk": "Забіг SBR",
+        "be": "Забег SBR"
       },
       "description": {
-        "en": "Complete one local race",
-        "ru": "Завершите один локальный забег"
+        "en": "Complete a Frontier race.",
+        "ru": "Завершить забег SBR.",
+        "uk": "Завершити забіг SBR.",
+        "be": "Завяршыць забег SBR."
+      },
+      "progress": {
+        "kind": "counter",
+        "target": 3
+      }
+    },
+    {
+      "id": "frontier-completed",
+      "title": {
+        "en": "Steel Ball Run",
+        "ru": "Steel Ball Run",
+        "uk": "Steel Ball Run",
+        "be": "Steel Ball Run"
+      },
+      "description": {
+        "en": "Finish the race and collect all nine parts.",
+        "ru": "Завершить забег и собрать все девять частей.",
+        "uk": "Завершити забіг і зібрати всі дев’ять частин.",
+        "be": "Завяршыць забег і сабраць усе дзевяць частак."
       },
       "progress": {
         "kind": "counter",
@@ -60,18 +83,60 @@
       }
     },
     {
-      "id": "three-races",
+      "id": "frontier-bronze",
       "title": {
-        "en": "Experienced racer",
-        "ru": "Опытный гонщик"
+        "en": "Bronze medalist",
+        "ru": "Бронзовый призёр",
+        "uk": "Бронзовий призер",
+        "be": "Бронзавы прызёр"
       },
       "description": {
-        "en": "Complete three local races",
-        "ru": "Завершите три локальных забега"
+        "en": "Earn a Steel Ball Run bronze medal.",
+        "ru": "Получить бронзовую медаль Steel Ball Run.",
+        "uk": "Здобути бронзову медаль Steel Ball Run.",
+        "be": "Атрымаць бронзавы медаль Steel Ball Run."
       },
       "progress": {
         "kind": "counter",
-        "target": 3
+        "target": 1
+      }
+    },
+    {
+      "id": "frontier-silver",
+      "title": {
+        "en": "Silver medalist",
+        "ru": "Серебряный призёр",
+        "uk": "Срібний призер",
+        "be": "Сярэбраны прызёр"
+      },
+      "description": {
+        "en": "Earn a Steel Ball Run silver medal.",
+        "ru": "Получить серебряную медаль Steel Ball Run.",
+        "uk": "Здобути срібну медаль Steel Ball Run.",
+        "be": "Атрымаць сярэбраны медаль Steel Ball Run."
+      },
+      "progress": {
+        "kind": "counter",
+        "target": 1
+      }
+    },
+    {
+      "id": "frontier-gold",
+      "title": {
+        "en": "Gold medalist",
+        "ru": "Золотой призёр",
+        "uk": "Золотий призер",
+        "be": "Залаты прызёр"
+      },
+      "description": {
+        "en": "Earn a Steel Ball Run gold medal.",
+        "ru": "Получить золотую медаль Steel Ball Run.",
+        "uk": "Здобути золоту медаль Steel Ball Run.",
+        "be": "Атрымаць залаты медаль Steel Ball Run."
+      },
+      "progress": {
+        "kind": "counter",
+        "target": 1
       }
     }
   ]

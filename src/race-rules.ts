@@ -11,3 +11,11 @@ export const frontierClueStage = (sinceMs: number): FrontierClueStage =>
 /** Milliseconds until the clue gets simpler again; 0 once the final instruction is shown. */
 export const frontierClueSwitchInMs = (sinceMs: number): number =>
   frontierClueStage(sinceMs) === 'clue4' ? 0 : FRONTIER_CLUE_STEP_MS - (Math.max(0, sinceMs) % FRONTIER_CLUE_STEP_MS);
+
+export const FRONTIER_MEDALS = { gold: 300_000, silver: 480_000, bronze: 660_000 } as const;
+export function frontierMedal(elapsedMs: number): 'gold' | 'silver' | 'bronze' | 'none' {
+  if (elapsedMs <= FRONTIER_MEDALS.gold) return 'gold';
+  if (elapsedMs <= FRONTIER_MEDALS.silver) return 'silver';
+  if (elapsedMs <= FRONTIER_MEDALS.bronze) return 'bronze';
+  return 'none';
+}

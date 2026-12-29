@@ -15,7 +15,8 @@
     "rootDir": ".",
     "outDir": "dist",
     "skipLibCheck": true,
-    "jsx": "react-jsx"
+    "jsx": "react-jsx",
+    "resolveJsonModule": true
   },
   "include": [
     "src/**/*.ts",

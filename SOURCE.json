@@ -4,10 +4,14 @@
   "files": {
     "src/discovery-physics.ts":
       "d3b2be56feb28f902cb70511bc98162be0be1ddfffdd1897bd4b1961e42a8491",
+    "src/frontier-achievements.json":
+      "37f9ee0c5200e579b81a623d3ec27b49e783774bbc14b77851d7f0e17f069bfa",
+    "src/frontier-achievements.ts":
+      "4c77bd4b04984a6db59e99e977449c9a1ffc2a05ea3e37c18c22839ca5e0292b",
     "src/native/browser/frontier-session.ts":
       "51fb72654bce4eba4cf609e7b7dc2fe369f2f9cee01fdef990325bb2a55c7c66",
     "src/native/browser/frontier-slots.ts":
-      "bcac5b14c0dd4f92d573a198a5eb29b5a95f39a2d310411a31e15c4c4c090d8d",
+      "5b5790213eb139d387d3ac446f3adb5497bbd370f888254416e1f656715b96e8",
     "src/native/browser/ui/cinematic-timeline.ts":
       "16574e171e69bbdd67914f32866f17cd7876d24bf9ee7e2474d38db7d9c66c49",
     "src/native/browser/ui/frontier-anomaly.css":
@@ -67,15 +71,15 @@
     "src/native/browser/ui/use-corpse-magnet.ts":
       "522bee14a214a99e0b131be72d6ee97f6ed7f5a810a95752cba9f741b8e0d3d4",
     "src/native/server/frontier-achievement-declaration.ts":
-      "85bd3fbb08b41712658912d46bd49d7690aef72094fc716d8264a243ca466c22",
+      "aa56f841a1197e1b151e7f08aa0ee0dafaea9534dcc58d0ecca4e2a656abf569",
     "src/native/server/frontier-collectible-rules.ts":
-      "c64e446863cbb80995404c8be5905ddabf6b688ef20524c32445d548ca0f9a6a",
+      "4535b64b65ff9a7ef08abb3e0520110513937f03e89764ca7f67d0cb3c323348",
     "src/native/server/frontier-race-audit.ts":
       "1cf03f30938a4a407e04175f5e791049ec9fb246939addf33eb6c465da7df5a0",
     "src/native/server/frontier-rules.ts":
       "1e5abb478140d1415433d4bc713f88af029fd55d3d42e7d6ce97d58047763df5",
     "src/race-rules.ts":
-      "a8943663d7acc928e23017377858744b02eceda15f7fe141f79cc9222636d8ec",
+      "e41cef0bd801dfce27082af3f294c157a2af5c608746c81ac7aa3efcf5b59d4f",
     "src/race-time.ts":
       "51c04b2bb199fe758c855d5c5867f5051e36a4526c0aeefb2c57de758b24d760",
     "src/race.ts":

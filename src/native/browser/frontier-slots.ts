@@ -52,7 +52,7 @@ export const FRONTIER_SLOT_IDS = FRONTIER_SLOTS.map(({ id }) => id);
 
 export const FRONTIER_RUN_MS = 900_000;
 export const FRONTIER_CRITICAL_MS = 60_000;
-export const FRONTIER_MEDALS = { gold: 300_000, silver: 480_000, bronze: 660_000 } as const;
+export { FRONTIER_MEDALS, frontierMedal } from '../../race-rules.js';
 
 /**
  * The clue of the part being sought gets simpler every twenty seconds since it became current
@@ -83,11 +83,4 @@ export function frontierClueKey(slotId: FrontierSlotId, stage: FrontierClueStage
   if (stage === 'clue2') { return `where_${PAGE_BY_SLOT[slotId]}`; }
   if (stage === 'clue3') { return `near_${slotId}`; }
   return slot.hint;
-}
-
-export function frontierMedal(elapsedMs: number): 'gold' | 'silver' | 'bronze' | 'none' {
-  if (elapsedMs <= FRONTIER_MEDALS.gold) return 'gold';
-  if (elapsedMs <= FRONTIER_MEDALS.silver) return 'silver';
-  if (elapsedMs <= FRONTIER_MEDALS.bronze) return 'bronze';
-  return 'none';
 }

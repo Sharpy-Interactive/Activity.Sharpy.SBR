@@ -1,26 +1,33 @@
 import achievements from '@sharpichka/sdk/achievements';
+import {
+  FRONTIER_ACHIEVEMENT_DEFINITIONS, FRONTIER_MEDAL_RANK,
+  frontierPortableAchievementIds,
+} from '../src/frontier-achievements.js';
+import { FRONTIER_RUN_MS, frontierMedal } from '../src/race-rules.js';
 
-const firstRace = achievements.newAchievement('first-race')
-  .title({ en: 'First finish', ru: 'Первый финиш' })
-  .description({ en: 'Complete one local race', ru: 'Завершите один локальный забег' })
-  .counter(1).build();
-const veteran = achievements.newAchievement('three-races')
-  .title({ en: 'Experienced racer', ru: 'Опытный гонщик' })
-  .description({ en: 'Complete three local races', ru: 'Завершите три локальных забега' })
-  .counter(3).build();
+export const raceAchievements = achievements.catalog(FRONTIER_ACHIEVEMENT_DEFINITIONS);
 
-export const raceAchievements = achievements.catalog([firstRace,veteran] as const);
-
-/** In-memory demonstration of a host adapter. It has no production identity
- * or grants. In production, the approved host supplies authenticated state. */
+/** In-memory demonstration of the read adapter for the real portable catalog.
+ * This only projects local completed demo runs. No production identity or grants. */
 export function localAchievementReader(readCompletedRaceTimes: () => readonly { elapsedMs: number; completedAt: number }[]) {
   return raceAchievements.read({
     async getState(id) {
-      const completed = readCompletedRaceTimes();
-      const target = raceAchievements.getDefinition(id).progress.target;
-      const progress = Math.min(target, completed.length);
-      const reached = completed[target - 1];
-      return { progress, unlocked: reached !== undefined, unlockedAt: reached ? new Date(reached.completedAt).toISOString() : null };
+      const completed = readCompletedRaceTimes()
+        .filter(run => Number.isFinite(run.elapsedMs) && run.elapsedMs >= 0 && run.elapsedMs < FRONTIER_RUN_MS &&
+          Number.isFinite(run.completedAt) && Number.isFinite(new Date(run.completedAt).getTime()))
+        .sort((a, b) => a.completedAt - b.completedAt);
+      let progress = 0;
+      let unlockedAt: string | null = null;
+      for (const run of completed) {
+        const medal = frontierMedal(run.elapsedMs);
+        const reached = id === 'frontier-race' ? FRONTIER_MEDAL_RANK[medal] : frontierPortableAchievementIds(medal).includes(id) ? 1 : 0;
+        const unlock = id === 'frontier-race' || reached > 0;
+        if (unlock && (unlockedAt === null || reached > progress)) {
+          progress = reached;
+          unlockedAt = new Date(run.completedAt).toISOString();
+        }
+      }
+      return { progress, unlocked: unlockedAt !== null, unlockedAt };
     },
   });
 }

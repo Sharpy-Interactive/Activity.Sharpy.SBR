@@ -15,7 +15,7 @@ npm run demo
 npm run preview
 ```
 
-Открой `http://127.0.0.1:4174`. Прими контракт и собери девять пронумерованных контрольных точек в произвольном порядке за 15 минут. Повторный сбор точки не учитывается. Подсказка прогрессирует каждые 20 секунд без находки, новая находка сбрасывает её уровень. Времена финишей видны в локальном рейтинге, рядом два счётчика достижений SDK (первый финиш и три финиша). При перезагрузке страницы локальный прогресс пропадает. Остановить сервер можно сочетанием Ctrl+C. `npm run demo` запускает детерминированный пример в консоли, а `npm test` собирает TypeScript и выполняет тесты Node.
+Открой `http://127.0.0.1:4174`. Прими контракт и собери девять пронумерованных контрольных точек в произвольном порядке за 15 минут. Повторный сбор точки не учитывается. Подсказка прогрессирует каждые 20 секунд без находки, новая находка сбрасывает её уровень. Времена финишей видны в локальном рейтинге, рядом пять действительных определений достижений SDK. При перезагрузке страницы локальный прогресс пропадает. Остановить сервер можно сочетанием Ctrl+C. `npm run demo` запускает детерминированный пример в консоли, а `npm test` собирает TypeScript и выполняет тесты Node.
 
 Это не продакшен-SBR. Встроенный SBR Sharpy сохраняет собственные авторизованные маршруты, состояние и серверную проверку пройденных этапов. Публичный пример содержит только самостоятельное обобщённое оформление: без продакшен-карты, координат, графики, музыки, сюжета, рейтинговых записей, полномочий выдачи наград. Локальный пример не выдаёт достижений на платформе.
 
@@ -57,34 +57,34 @@ console.log(activity.getViews(), activity.getAvailability());
 console.log(activity.isAvailable(false));
 ```
 
-`sharpy.activities.newActivity(id)` возвращает построитель: `setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setRequiresAccount`, `setPermanent` или `setSeasonal`, `build`. `openManifest()` проверяет JSON, не запуская точку входа. `tryOpenManifest()` вернёт null при ошибке. `toJSON()` возвращает копию данных.
+`sharpy.activities.newActivity(id)` возвращает построитель: `setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setScopes`, `setPermanent` или `setSeasonal`, `build`. `openManifest()` проверяет JSON, не запуская точку входа. `tryOpenManifest()` вернёт null при ошибке. `toJSON()` возвращает копию данных.
 
-### Достижения и сетевые декларации (SDK 0.5.0)
+### Достижения и сетевые декларации (SDK 0.7.0)
 
-Пример использует опубликованный пакет `@sharpichka/sdk@0.5.0`. Локальный предпросмотр показывает эти API без подключения к боевому хосту. Точную версию смотри в `package-lock.json`.
+Пример использует опубликованный пакет `@sharpichka/sdk@0.7.0`. Локальный предпросмотр показывает эти API без подключения к боевому хосту. Точную версию смотри в `package-lock.json`.
 
 ```ts
-import { sharpy } from '@sharpichka/sdk/achievements';
+import achievements from '@sharpichka/sdk/achievements';
+import { FRONTIER_ACHIEVEMENT_DEFINITIONS } from '../../src/frontier-achievements.js';
 
-const finished = sharpy.achievements.newAchievement('first-race')
-  .title({ en: 'First finish', ru: 'Первый финиш' })
-  .description({ en: 'Complete one race', ru: 'Завершите забег' })
-  .counter(1).build();
-const catalog = sharpy.achievements.catalog([finished] as const);
+const catalog = achievements.catalog(FRONTIER_ACHIEVEMENT_DEFINITIONS);
 const reader = catalog.read({
-  async getState() {
-    // Только пример; реальное состояние предоставит доверенный хост.
-    return { progress: 0, unlocked: false, unlockedAt: null };
+  async getState(id) {
+    // Fixture only; an authenticated host supplies production state.
+    if (id !== 'frontier-race') return { progress: 0, unlocked: false, unlockedAt: null };
+    return { progress: 0, unlocked: true, unlockedAt: '2026-03-01T10:00:00.000Z' };
   },
 });
-console.log(await reader.getAchievement('first-race'));
-console.log(await reader.getProgress('first-race'));
-console.log(await reader.isUnlocked('first-race'));
+console.log(await reader.getAchievement('frontier-race'));
+console.log(await reader.getProgress('frontier-race')); // 0
+console.log(await reader.isUnlocked('frontier-race')); // true: finished without a medal
 ```
+
+Редактируемые декларации находятся в `src/frontier-achievements.json`; сборка переносит их в манифест для проверки. Условия реализованы в TypeScript: финиш без медали разблокирует достижение с рангом 0, ранги 1–3 соответствуют бронзе/серебру/золоту; отдельное медальное достижение требует конкретную медаль, а реликвии остаются предметами. Доверенный серверный вычислитель получает подтвержденные сведения, но сам ничего не сохраняет и не выдает. Демо рассчитывает только локальную историю.
 
 Адаптер чтения не выдаёт достижений. `connectHost()` предназначен для доверенных адаптеров; мутации требуют отдельной авторизации на хосте, идентификаторов операций и идемпотентного хранения. Локальное достижение порога не выдаёт автоматически достижения платформы.
 
-SDK Activities 0.5 описывает необязательное поле `network`, как у Panels: `images`, `media`, `http` с точным `url` и списком разрешённых `methods` (`GET`, `POST`). По умолчанию сеть отсутствует. `builder.setNetwork({images: [], media: [], http: []})` задаёт декларацию, `activity.getNetwork()` возвращает безопасную копию. Фрагмент манифеста:
+SDK Activities 0.7 описывает необязательное поле `network`, как у Panels: `images`, `media`, `http` с точным `url` и списком разрешённых `methods` (`GET`, `POST`). По умолчанию сеть отсутствует. `builder.setNetwork({images: [], media: [], http: []})` задаёт декларацию, `activity.getNetwork()` возвращает безопасную копию. Фрагмент манифеста:
 
 ```json
 {"network":{"images":[],"media":[],"http":[]}}
@@ -92,7 +92,7 @@ SDK Activities 0.5 описывает необязательное поле `net
 
 Совместимый хост отдельно проверяет и модерирует точные HTTPS-адреса и методы. Декларация сама по себе не разрешает fetch, загрузку скриптов, медиа или доступ к пользовательским данным. Публичный запуск пока закрыт; необязательный административный предпросмотр Worker принимает только пустые сетевые списки.
 
-## Контракт Worker (SDK 0.5)
+## Контракт Worker (SDK 0.7)
 
 Маркер runtime находится в `sharpy.activity.package.json`, а не в манифесте активности v1. Собери один классический Worker и передай на проверку его точные байты. Хост передаёт только ID активности и заявленное представление; отображай ограниченное дерево элементов, обрабатывай кнопки и не используй клиентский прогресс для выдачи реальных наград.
 

@@ -643,20 +643,52 @@
   });
   var achievements_default = achievements;
 
-  // demo/achievements.ts
-  var firstRace = achievements_default.newAchievement("first-race").title({ en: "First finish", ru: "\u041F\u0435\u0440\u0432\u044B\u0439 \u0444\u0438\u043D\u0438\u0448" }).description({ en: "Complete one local race", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u0437\u0430\u0431\u0435\u0433" }).counter(1).build();
-  var veteran = achievements_default.newAchievement("three-races").title({ en: "Experienced racer", ru: "\u041E\u043F\u044B\u0442\u043D\u044B\u0439 \u0433\u043E\u043D\u0449\u0438\u043A" }).description({ en: "Complete three local races", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0442\u0440\u0438 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0445 \u0437\u0430\u0431\u0435\u0433\u0430" }).counter(3).build();
-  var raceAchievements = achievements_default.catalog([firstRace, veteran]);
-  function localAchievementReader(readCompletedRaceTimes) {
-    return raceAchievements.read({
-      async getState(id) {
-        const completed = readCompletedRaceTimes();
-        const target = raceAchievements.getDefinition(id).progress.target;
-        const progress = Math.min(target, completed.length);
-        const reached = completed[target - 1];
-        return { progress, unlocked: reached !== void 0, unlockedAt: reached ? new Date(reached.completedAt).toISOString() : null };
-      }
-    });
+  // src/frontier-achievements.json
+  var frontier_achievements_default = [
+    {
+      id: "frontier-race",
+      title: { en: "Frontier race", ru: "\u0417\u0430\u0431\u0435\u0433 SBR", uk: "\u0417\u0430\u0431\u0456\u0433 SBR", be: "\u0417\u0430\u0431\u0435\u0433 SBR" },
+      description: { en: "Complete a Frontier race.", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u0431\u0435\u0433 SBR.", uk: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0438 \u0437\u0430\u0431\u0456\u0433 SBR.", be: "\u0417\u0430\u0432\u044F\u0440\u0448\u044B\u0446\u044C \u0437\u0430\u0431\u0435\u0433 SBR." },
+      progress: { kind: "counter", target: 3 }
+    },
+    {
+      id: "frontier-completed",
+      title: { en: "Steel Ball Run", ru: "Steel Ball Run", uk: "Steel Ball Run", be: "Steel Ball Run" },
+      description: { en: "Finish the race and collect all nine parts.", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u044C \u0437\u0430\u0431\u0435\u0433 \u0438 \u0441\u043E\u0431\u0440\u0430\u0442\u044C \u0432\u0441\u0435 \u0434\u0435\u0432\u044F\u0442\u044C \u0447\u0430\u0441\u0442\u0435\u0439.", uk: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0438 \u0437\u0430\u0431\u0456\u0433 \u0456 \u0437\u0456\u0431\u0440\u0430\u0442\u0438 \u0432\u0441\u0456 \u0434\u0435\u0432\u2019\u044F\u0442\u044C \u0447\u0430\u0441\u0442\u0438\u043D.", be: "\u0417\u0430\u0432\u044F\u0440\u0448\u044B\u0446\u044C \u0437\u0430\u0431\u0435\u0433 \u0456 \u0441\u0430\u0431\u0440\u0430\u0446\u044C \u0443\u0441\u0435 \u0434\u0437\u0435\u0432\u044F\u0446\u044C \u0447\u0430\u0441\u0442\u0430\u043A." },
+      progress: { kind: "counter", target: 1 }
+    },
+    {
+      id: "frontier-bronze",
+      title: { en: "Bronze medalist", ru: "\u0411\u0440\u043E\u043D\u0437\u043E\u0432\u044B\u0439 \u043F\u0440\u0438\u0437\u0451\u0440", uk: "\u0411\u0440\u043E\u043D\u0437\u043E\u0432\u0438\u0439 \u043F\u0440\u0438\u0437\u0435\u0440", be: "\u0411\u0440\u043E\u043D\u0437\u0430\u0432\u044B \u043F\u0440\u044B\u0437\u0451\u0440" },
+      description: { en: "Earn a Steel Ball Run bronze medal.", ru: "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0431\u0440\u043E\u043D\u0437\u043E\u0432\u0443\u044E \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run.", uk: "\u0417\u0434\u043E\u0431\u0443\u0442\u0438 \u0431\u0440\u043E\u043D\u0437\u043E\u0432\u0443 \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run.", be: "\u0410\u0442\u0440\u044B\u043C\u0430\u0446\u044C \u0431\u0440\u043E\u043D\u0437\u0430\u0432\u044B \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run." },
+      progress: { kind: "counter", target: 1 }
+    },
+    {
+      id: "frontier-silver",
+      title: { en: "Silver medalist", ru: "\u0421\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u044B\u0439 \u043F\u0440\u0438\u0437\u0451\u0440", uk: "\u0421\u0440\u0456\u0431\u043D\u0438\u0439 \u043F\u0440\u0438\u0437\u0435\u0440", be: "\u0421\u044F\u0440\u044D\u0431\u0440\u0430\u043D\u044B \u043F\u0440\u044B\u0437\u0451\u0440" },
+      description: { en: "Earn a Steel Ball Run silver medal.", ru: "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0441\u0435\u0440\u0435\u0431\u0440\u044F\u043D\u0443\u044E \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run.", uk: "\u0417\u0434\u043E\u0431\u0443\u0442\u0438 \u0441\u0440\u0456\u0431\u043D\u0443 \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run.", be: "\u0410\u0442\u0440\u044B\u043C\u0430\u0446\u044C \u0441\u044F\u0440\u044D\u0431\u0440\u0430\u043D\u044B \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run." },
+      progress: { kind: "counter", target: 1 }
+    },
+    {
+      id: "frontier-gold",
+      title: { en: "Gold medalist", ru: "\u0417\u043E\u043B\u043E\u0442\u043E\u0439 \u043F\u0440\u0438\u0437\u0451\u0440", uk: "\u0417\u043E\u043B\u043E\u0442\u0438\u0439 \u043F\u0440\u0438\u0437\u0435\u0440", be: "\u0417\u0430\u043B\u0430\u0442\u044B \u043F\u0440\u044B\u0437\u0451\u0440" },
+      description: { en: "Earn a Steel Ball Run gold medal.", ru: "\u041F\u043E\u043B\u0443\u0447\u0438\u0442\u044C \u0437\u043E\u043B\u043E\u0442\u0443\u044E \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run.", uk: "\u0417\u0434\u043E\u0431\u0443\u0442\u0438 \u0437\u043E\u043B\u043E\u0442\u0443 \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run.", be: "\u0410\u0442\u0440\u044B\u043C\u0430\u0446\u044C \u0437\u0430\u043B\u0430\u0442\u044B \u043C\u0435\u0434\u0430\u043B\u044C Steel Ball Run." },
+      progress: { kind: "counter", target: 1 }
+    }
+  ];
+
+  // src/frontier-achievements.ts
+  var FRONTIER_MEDAL_RANK = Object.freeze({ none: 0, bronze: 1, silver: 2, gold: 3 });
+  var FRONTIER_ACHIEVEMENT_DEFINITIONS = Object.freeze(
+    frontier_achievements_default.map((item) => Object.freeze({
+      id: item.id,
+      title: Object.freeze(item.title),
+      description: Object.freeze(item.description),
+      progress: Object.freeze({ kind: item.progress.kind, target: item.progress.target })
+    }))
+  );
+  function frontierPortableAchievementIds(tier) {
+    return tier === "none" ? ["frontier-completed"] : ["frontier-completed", `frontier-${tier}`];
   }
 
   // src/race-rules.ts
@@ -664,6 +696,35 @@
   var FRONTIER_CLUE_STEP_MS = 2e4;
   var FRONTIER_CLUE_STAGES = ["clue1", "clue2", "clue3", "clue4"];
   var frontierClueStage = (sinceMs) => FRONTIER_CLUE_STAGES[Math.min(FRONTIER_CLUE_STAGES.length - 1, Math.floor(Math.max(0, sinceMs) / FRONTIER_CLUE_STEP_MS))];
+  var FRONTIER_MEDALS = { gold: 3e5, silver: 48e4, bronze: 66e4 };
+  function frontierMedal(elapsedMs) {
+    if (elapsedMs <= FRONTIER_MEDALS.gold) return "gold";
+    if (elapsedMs <= FRONTIER_MEDALS.silver) return "silver";
+    if (elapsedMs <= FRONTIER_MEDALS.bronze) return "bronze";
+    return "none";
+  }
+
+  // demo/achievements.ts
+  var raceAchievements = achievements_default.catalog(FRONTIER_ACHIEVEMENT_DEFINITIONS);
+  function localAchievementReader(readCompletedRaceTimes) {
+    return raceAchievements.read({
+      async getState(id) {
+        const completed = readCompletedRaceTimes().filter((run) => Number.isFinite(run.elapsedMs) && run.elapsedMs >= 0 && run.elapsedMs < FRONTIER_RUN_MS && Number.isFinite(run.completedAt) && Number.isFinite(new Date(run.completedAt).getTime())).sort((a, b) => a.completedAt - b.completedAt);
+        let progress = 0;
+        let unlockedAt = null;
+        for (const run of completed) {
+          const medal = frontierMedal(run.elapsedMs);
+          const reached = id === "frontier-race" ? FRONTIER_MEDAL_RANK[medal] : frontierPortableAchievementIds(medal).includes(id) ? 1 : 0;
+          const unlock = id === "frontier-race" || reached > 0;
+          if (unlock && (unlockedAt === null || reached > progress)) {
+            progress = reached;
+            unlockedAt = new Date(run.completedAt).toISOString();
+          }
+        }
+        return { progress, unlocked: unlockedAt !== null, unlockedAt };
+      }
+    });
+  }
 
   // src/race.ts
   var RACE_DURATION_MS = FRONTIER_RUN_MS;
@@ -766,8 +827,8 @@
     rendering = true;
     try {
       const state = host.overview(Date.now());
-      const [first, three] = await Promise.all([achievements2.getProgress("first-race"), achievements2.getProgress("three-races")]);
-      const fingerprint = JSON.stringify([state.status, state.clock, state.found, state.clueStage, state.history, first, three]);
+      const entries = await Promise.all(raceAchievements.list().map((definition) => achievements2.getAchievement(definition.id)));
+      const fingerprint = JSON.stringify([state.status, state.clock, state.found, state.clueStage, state.history, entries.map((entry) => entry.state)]);
       if (fingerprint === lastRender) return;
       lastRender = fingerprint;
       const view = worker.view().addHeading("Frontier race").addText(`${state.clock} \xB7 ${state.status} \xB7 ${state.found.length}/${state.total} checkpoints`).addText(`Clue stage ${state.clueStage}`);
@@ -778,7 +839,11 @@
         view.addNode(row);
       }
       view.addHeading("Local best times").addText(state.leaderboard.slice(0, 5).join(" \xB7 ") || "No completed races yet");
-      view.addHeading("Local achievements").addText(`First finish: ${first}/1`).addText(`Three finishes: ${three}/3`);
+      view.addHeading("Local achievement projection (no Sharpy grants)");
+      for (const { definition, state: achievementState } of entries) {
+        const title = typeof definition.title === "string" ? definition.title : definition.title.en;
+        view.addText(`${title}: ${achievementState.progress}/${definition.progress.target}${achievementState.unlocked ? " \u2713" : ""}`);
+      }
       app2.render(view);
     } finally {
       rendering = false;
