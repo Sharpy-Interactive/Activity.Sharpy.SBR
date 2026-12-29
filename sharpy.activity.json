@@ -22,7 +22,7 @@
   "immersiveViews": [
     "contract"
   ],
-  "requiresAccount": false,
+  "requiresAccount": true,
   "availability": {
     "kind": "permanent"
   },

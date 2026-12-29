@@ -23,7 +23,7 @@ Open http://127.0.0.1:4174 for the local interactive preview. Accept the contrac
 
 ## Integration boundaries
 
-- `sharpy.activity.json`: strict localized manifest, validated with `sharpy.activities.openManifest()`. The example ID is deliberately different from the reserved built-in activity ID.
+- `sharpy.activity.json`: strict localized manifest, validated with `sharpy.activities.openManifest()`. The example ID is deliberately different from the reserved built-in activity ID. Sharpy launches this activity only for an authenticated account; the separate localhost demonstration simulates the host in memory and needs no real account.
 - `src/`: shared generic timing and physics helpers plus a local race model. `src/native/` contains the published native SBR pure rule modules; these are intentionally not bundled into the preview Worker.
 - `demo/`: isolated preview/adapter, never a production implementation. `achievements.ts` defines two achievements using the fluent builder, then reads host-confirmed progress using `catalog.read()`.
 - Manifest network policy explicitly declares empty image, media and HTTP allowlists. A new exact HTTPS URL or GET/POST request requires a separately reviewed host policy. Metadata does not grant network access.
