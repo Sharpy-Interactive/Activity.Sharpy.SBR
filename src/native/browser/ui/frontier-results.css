@@ -1,0 +1,319 @@
+/* 1890 artwork palette: paper, wax and ink are fixed artwork, not theme colors. */
+.frontier-invitation,
+.frontier-contract-overlay,
+.frontier-leaderboard,
+.frontier-race-history {
+  --frontier-paper-light: #f8edcf;
+  --frontier-paper-mid: #e3c997;
+  --frontier-paper-edge: #ac774e;
+  --frontier-paper-dark: #bc8d55;
+  --frontier-paper-border: #c89b62;
+  --frontier-paper-line: #866443;
+  --frontier-wax-light: #c66a57;
+  --frontier-wax: #9e4435;
+  --frontier-wax-dark: #692a27;
+  --frontier-wax-edge: #6f332b;
+  --frontier-ink: #29170f;
+  --frontier-ink-soft: #51352a;
+  --frontier-leather: #3e302a;
+  --frontier-gold: #f7e1b8;
+  --frontier-medal-gold: #d9a441;
+  --frontier-medal-silver: #b9bcc2;
+  --frontier-medal-bronze: #b0703c;
+  --frontier-tin: #8c8f94;
+}
+
+/* Entry point in Settings -> About */
+.frontier-invitation { margin-block: 14px; display: grid; gap: 16px; }
+.frontier-envelope-trigger {
+  display: flex; gap: 12px; align-items: center; width: 100%; min-height: 80px; padding: 16px 20px;
+  border: 1px solid var(--frontier-paper-line); border-radius: var(--radius-card, 15px);
+  background: linear-gradient(115deg, var(--frontier-leather), var(--frontier-ink-soft) 55%, var(--frontier-leather));
+  color: var(--frontier-gold); text-align: start; font: 600 16px Georgia, serif; cursor: pointer;
+}
+.frontier-envelope-trigger:focus-visible { outline: 2px solid var(--frontier-gold); outline-offset: 2px; }
+.frontier-envelope-trigger > span:nth-child(2) { flex: 1; }
+.frontier-envelope-icon { font-size: 32px; }
+
+.frontier-seal-button {
+  border: 1px solid var(--frontier-wax-edge); border-radius: var(--radius-full, 35px); padding: 12px 26px;
+  background: radial-gradient(circle at 25% 20%, var(--frontier-wax-light), var(--frontier-wax-dark));
+  box-shadow: inset 0 0 0 3px var(--frontier-wax), 0 5px 15px color-mix(in srgb, var(--frontier-wax-dark) 40%, transparent);
+  color: var(--frontier-paper-light); font: 700 16px Georgia, serif; cursor: pointer;
+}
+.frontier-seal-button:hover:not(:disabled) { filter: brightness(1.08); }
+.frontier-seal-button:active:not(:disabled) { filter: brightness(.94); }
+.frontier-seal-button:focus-visible { outline: 3px solid var(--frontier-gold); outline-offset: 2px; }
+.frontier-seal-button:disabled { opacity: .5; cursor: not-allowed; }
+
+/* Archive under the envelope */
+.frontier-archive {
+  padding: 18px; border: 1px solid var(--frontier-paper-line); border-radius: var(--radius-card, 14px);
+  background: linear-gradient(135deg, var(--frontier-leather), var(--frontier-ink));
+  color: var(--frontier-gold);
+}
+.frontier-archive-progress { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.frontier-archive-list { display: grid; gap: 9px; margin-top: 14px; }
+.frontier-archive-list > div { display: flex; gap: 10px; align-items: center; font-size: 13px; }
+.frontier-archive-list > div.is-hidden { opacity: .6; }
+.frontier-archive-list > div > span:nth-child(2) { flex: 1; }
+.frontier-archive-list time { font-variant-numeric: tabular-nums; }
+.frontier-archive .frontier-seal-button { margin-top: 14px; }
+
+/* Modal: portaled to body so no host stacking context can cover the parchment. */
+.frontier-contract-overlay {
+  position: fixed; inset: 0; z-index: 2147483000;
+  display: flex; flex-direction: column; align-items: safe center; justify-content: safe center; gap: 12px;
+  box-sizing: border-box; overflow: auto; overscroll-behavior: contain;
+  padding: clamp(24px, 5vh, 56px) clamp(16px, 3vw, 40px);
+  /* A soft scrim keeps the underlying page subdued without a black panel. */
+  background: rgb(18 13 15 / .55); backdrop-filter: blur(8px);
+}
+.frontier-contract-modal {
+  position: relative; box-sizing: border-box; flex: none; width: min(730px, calc(100vw - 40px));
+  margin: auto; transform-origin: top center;
+  /* The paper is clipped to an irregular shape. A rectangular drop-shadow
+     around its modal ancestor creates the black square behind the letter. */
+  background: transparent; filter: none;
+}
+.frontier-zoom-hint {
+  flex: none; margin: 0 auto; padding: 6px 13px; border-radius: var(--radius-full, 20px);
+  color: var(--text-primary); background: var(--bg-surface); font-size: 12px; line-height: 1.3; pointer-events: none;
+}
+
+/* Parchment */
+.frontier-parchment {
+  position: relative; isolation: isolate; padding: clamp(24px, 5vw, 55px); color: var(--frontier-ink);
+  background:
+    radial-gradient(ellipse 25% 18% at 14% 22%, rgb(121 79 44 / .075), transparent 90%),
+    radial-gradient(ellipse 19% 27% at 87% 61%, rgb(110 66 31 / .07), transparent 90%),
+    radial-gradient(ellipse at 70% 40%, var(--frontier-paper-light), var(--frontier-paper-mid) 65%, var(--frontier-paper-edge));
+  box-shadow: inset 0 0 70px rgb(138 86 44 / .45);
+  clip-path: polygon(1% 0, 98% 1%, 100% 4%, 99% 97%, 97% 100%, 2% 99%, 0 97%, 1% 43%);
+}
+.frontier-parchment::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 30% 12% at 12% 74%, rgb(109 66 36 / .055), transparent 85%),
+    radial-gradient(ellipse 25% 19% at 81% 13%, rgb(120 77 37 / .065), transparent 86%),
+    radial-gradient(ellipse 16% 24% at 53% 88%, rgb(122 79 42 / .05), transparent 90%),
+    repeating-linear-gradient(7deg, rgb(104 72 40 / .018) 0 1px, transparent 1px 6px);
+}
+.frontier-letter-text, .frontier-parchment h2, .frontier-paper-heading, .frontier-letter-foot, .frontier-sign-label {
+  font-family: Georgia, 'Times New Roman', 'Noto Serif', serif;
+}
+.frontier-paper-heading { text-align: center; font-weight: 600; font-size: 11px; letter-spacing: .28em; }
+.frontier-parchment h2 { font-weight: 700; font-size: clamp(22px, 4vw, 34px); text-align: center; letter-spacing: .08em; margin: 16px 0; }
+.frontier-letter-text { white-space: pre-line; font-style: italic; font-size: clamp(17px, 2.3vw, 22px); line-height: 1.6; letter-spacing: .012em; }
+.frontier-letter-text:lang(he) { direction: rtl; text-align: right; }
+.frontier-letter-foot { font-style: italic; font-size: 16px; margin: 14px 0; }
+.frontier-sign-label { display: block; font-style: italic; font-size: 18px; margin-top: 20px; }
+.frontier-parchment [role='alert'] { color: var(--frontier-wax-dark); font-weight: 600; }
+
+/* The printed name looks hand-lettered but is distinct from the drawn strokes. */
+.frontier-signatory {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 20px;
+  margin: 20px 0 8px; border-bottom: 1px solid var(--frontier-paper-line); padding-bottom: 7px;
+}
+.frontier-signatory-label { font: italic 14px Georgia, serif; color: var(--frontier-ink-soft); }
+.frontier-handwritten-name {
+  min-width: 0; max-width: 100%; overflow-wrap: anywhere; color: var(--frontier-ink);
+  font-family: 'Brush Script MT', 'Segoe Script', 'URW Chancery L', 'Apple Chancery', cursive;
+  font-size: clamp(25px, 4.5vw, 37px); font-style: italic; line-height: 1.1; transform: rotate(-1.5deg);
+  text-shadow: .4px .5px 0 rgb(90 52 35 / .27);
+}
+
+/* Signature pad */
+.frontier-ink-gauge {
+  min-width: 43px; padding: 5px 7px; border-radius: 10px;
+  background: rgb(255 247 221 / .55); border: 1px solid var(--frontier-paper-line);
+  color: var(--frontier-ink); text-align: center; font: 700 12px Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.frontier-share-signature { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 16px; font: 14px/1.4 Georgia, serif; color: var(--frontier-ink-soft); cursor: pointer; }
+.frontier-share-signature input { width: 19px; height: 19px; accent-color: var(--frontier-wax); }
+
+/* D4C wax-seal stamp */
+/* The brand sits at the centre of the envelope front (box: bottom 0, 240px tall; 210px on phones). */
+.frontier-brand-mark { position: absolute; z-index: 5; left: 50%; bottom: 120px; width: 150px; height: 150px; display: grid; place-items: center; pointer-events: none; translate: -50% 50%; }
+.frontier-wax-blob {
+  grid-area: 1 / 1; width: 150px; height: 150px; border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  background: radial-gradient(circle at 32% 28%, var(--frontier-wax-light), var(--frontier-wax) 45%, var(--frontier-wax-dark));
+  box-shadow: inset 0 0 0 7px rgb(0 0 0 / .12), inset 0 -8px 14px rgb(0 0 0 / .3), 0 12px 24px rgb(0 0 0 / .45);
+  animation: frontier-wax-drop 700ms cubic-bezier(.3, .7, .3, 1) both;
+}
+.frontier-wax-emboss {
+  grid-area: 1 / 1; font: 900 38px Georgia, serif; letter-spacing: .06em; color: var(--frontier-wax-dark);
+  text-shadow: 1px 1px 0 rgb(255 255 255 / .28), -1px -1px 0 rgb(0 0 0 / .5);
+  animation: frontier-wax-emboss 700ms ease-out both;
+}
+@keyframes frontier-wax-drop {
+  0% { transform: translateY(-160px) scale(.25); opacity: 0; }
+  35% { transform: translateY(0) scale(.5); opacity: 1; }
+  65% { transform: scale(1.18, .86); }
+  100% { transform: scale(1); }
+}
+@keyframes frontier-wax-emboss { 0%, 60% { opacity: 0; transform: scale(1.5); } 100% { opacity: .9; transform: scale(1); } }
+
+/* Race results: leaderboard and run history */
+.frontier-leaderboard, .frontier-race-history {
+  border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--radius-card, 18px); padding: 18px;
+  background: var(--md-sys-color-surface-container-low, var(--bg-surface)); color: var(--text-primary);
+}
+.frontier-leaderboard h3, .frontier-race-history h3 { font-weight: 700; font-size: clamp(17px, 2.5vw, 22px); margin: 0 0 16px; }
+.frontier-ranking { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.frontier-ranking-row {
+  display: flex; align-items: center; gap: 9px; min-height: 49px; min-width: 0; padding: 7px 10px; font-size: 13px;
+  border-radius: var(--radius-md, 10px); background: var(--md-sys-color-surface-container, var(--bg-surface));
+}
+.frontier-rank-number { font-variant-numeric: tabular-nums; color: var(--md-sys-color-primary); width: 28px; flex: none; }
+.frontier-rank-bib {
+  display: grid; place-items: center; flex: none; font-size: 11px; padding: 3px 5px;
+  border: 1px solid var(--md-sys-color-outline); border-radius: var(--radius-md, 5px); color: var(--text-secondary);
+}
+.frontier-rank-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.frontier-rank-time { font-variant-numeric: tabular-nums; font-weight: 750; flex: none; }
+.frontier-rank-medal { flex: none; font-size: 12px; color: var(--text-secondary); }
+.frontier-medal-gold .frontier-rank-medal { color: var(--md-sys-color-tertiary, var(--text-primary)); font-weight: 650; }
+.frontier-mini-signature { flex: none; color: var(--md-sys-color-primary); border-radius: var(--radius-md, 5px); background: var(--state-layer-hover); }
+.frontier-own-rank { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--md-sys-color-outline-variant); font-weight: 650; }
+.frontier-race-record {
+  display: flex; flex-direction: column; gap: 6px; padding: 10px 13px; margin-bottom: 14px;
+  border-radius: var(--radius-md, 10px); background: var(--state-layer-hover); font-variant-numeric: tabular-nums;
+}
+.frontier-race-archive { display: grid; gap: 8px; max-height: 450px; overflow-y: auto; }
+.frontier-run-record { border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--radius-md, 10px); overflow: hidden; }
+.frontier-run-record.sharpy-disclosure > summary {
+  gap: 8px;
+  padding: 11px 12px;
+  color: inherit;
+}
+.frontier-run-record.sharpy-disclosure > summary:hover { background: var(--state-layer-hover); }
+.frontier-run-record.sharpy-disclosure > summary:active { background: var(--state-layer-pressed); }
+.frontier-run-record.sharpy-disclosure > summary:focus-visible { outline-color: var(--md-sys-color-primary); }
+.frontier-run-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.frontier-run-summary > span:first-child { flex: 1; font-weight: 650; }
+.frontier-run-record .frontier-run-body { padding: 0; }
+.frontier-run-record summary time { font-variant-numeric: tabular-nums; }
+.frontier-run-failed .frontier-run-status, .frontier-run-abandoned .frontier-run-status { color: var(--md-sys-color-error); font-weight: 650; }
+.frontier-run-timeline { list-style: none; margin: 0; padding: 0 12px 12px; display: grid; gap: 6px; }
+.frontier-run-timeline li { display: flex; gap: 10px; align-items: center; font-size: 12px; }
+.frontier-run-part { flex: 1; min-width: 0; }
+.frontier-run-timeline time { font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+/* Wild West redesign (1890, Steel Ball Run): leather telegram bar, race register on aged paper */
+.frontier-envelope-trigger {
+  position: relative; gap: 16px; min-height: 84px; padding: 16px 22px; overflow: hidden;
+  border: 2px solid var(--frontier-paper-line); border-radius: var(--radius-card, 15px);
+  outline: 1px dashed color-mix(in srgb, var(--frontier-gold) 45%, transparent); outline-offset: -8px;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, color-mix(in srgb, var(--frontier-ink) 22%, transparent) 3px 4px),
+    linear-gradient(115deg, var(--frontier-leather), var(--frontier-ink-soft) 55%, var(--frontier-leather));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--frontier-gold) 25%, transparent), 0 4px 14px color-mix(in srgb, var(--frontier-ink) 45%, transparent);
+  letter-spacing: 0.04em; text-transform: uppercase; font-size: 15px;
+  transition: filter var(--motion-duration-short, 150ms) ease;
+}
+.frontier-envelope-trigger:hover { filter: brightness(1.12); }
+.frontier-envelope-trigger:active { filter: brightness(0.95); }
+.frontier-envelope-trigger:focus-visible { outline: 2px solid var(--frontier-gold); outline-offset: 2px; }
+.frontier-envelope-icon {
+  display: grid; place-items: center; flex: none; width: 52px; height: 52px; font-size: 24px;
+  border-radius: var(--radius-full, 50%); color: var(--frontier-paper-light);
+  background: radial-gradient(circle at 30% 25%, var(--frontier-wax-light), var(--frontier-wax-dark));
+  box-shadow: inset 0 0 0 3px var(--frontier-wax), 0 3px 8px color-mix(in srgb, var(--frontier-ink) 55%, transparent);
+}
+
+.frontier-leaderboard, .frontier-race-history {
+  position: relative; padding: 22px 22px 18px; color: var(--frontier-ink);
+  border: 2px solid var(--frontier-paper-border); border-radius: var(--radius-card, 18px);
+  outline: 1px dashed var(--frontier-paper-line); outline-offset: -9px;
+  background:
+    radial-gradient(ellipse at 50% 0%, var(--frontier-paper-light), transparent 70%),
+    linear-gradient(180deg, var(--frontier-paper-mid), var(--frontier-paper-dark));
+  box-shadow: inset 0 0 40px color-mix(in srgb, var(--frontier-paper-edge) 45%, transparent), 0 6px 18px color-mix(in srgb, var(--frontier-ink) 40%, transparent);
+}
+.frontier-leaderboard h3, .frontier-race-history h3 {
+  display: flex; align-items: center; gap: 12px; margin: 0 0 18px; color: var(--frontier-ink);
+  font: 800 clamp(17px, 2.5vw, 22px) Georgia, 'Times New Roman', serif; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.frontier-leaderboard h3::before, .frontier-race-history h3::before,
+.frontier-leaderboard h3::after, .frontier-race-history h3::after {
+  content: ''; flex: 1; height: 4px; border-block: 1px solid var(--frontier-paper-line);
+}
+.frontier-leaderboard h3::before, .frontier-race-history h3::before { flex: 0 0 22px; }
+.frontier-leaderboard > p, .frontier-race-history > p { margin: 0; font-style: italic; color: var(--frontier-ink-soft); }
+.frontier-ranking { gap: 0; }
+.frontier-ranking-row {
+  gap: 10px; min-height: 52px; padding: 8px 6px; border-radius: 0; font-size: 14px; color: var(--frontier-ink);
+  background: transparent; border-bottom: 1px dashed var(--frontier-paper-line);
+}
+.frontier-ranking-row:last-child { border-bottom: 0; }
+.frontier-rank-number { width: 34px; font: 800 18px Georgia, serif; color: var(--frontier-wax); }
+.frontier-rank-bib {
+  padding: 3px 7px; font: 700 11px/1 ui-monospace, 'Courier New', monospace; letter-spacing: 0.04em; color: var(--frontier-ink);
+  border: 2px solid var(--frontier-tin); border-radius: var(--radius-sm, 6px);
+  background: linear-gradient(180deg, var(--frontier-paper-light), var(--frontier-paper-mid));
+  box-shadow: inset 0 0 0 1px var(--frontier-paper-light);
+}
+.frontier-rank-name { font-weight: 700; }
+.frontier-mini-signature { color: var(--frontier-ink); background: color-mix(in srgb, var(--frontier-paper-light) 55%, transparent); border-radius: var(--radius-sm, 5px); }
+.frontier-rank-time { font: 800 15px ui-monospace, 'Courier New', monospace; color: var(--frontier-ink); }
+.frontier-rank-medal {
+  display: inline-flex; align-items: center; gap: 6px; font: 700 12px Georgia, serif; letter-spacing: 0.04em; color: var(--frontier-ink-soft);
+}
+.frontier-rank-medal::before {
+  content: ''; width: 12px; height: 12px; border-radius: var(--radius-full, 50%); background: var(--frontier-tin);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--frontier-ink) 25%, transparent);
+}
+.frontier-medal-gold .frontier-rank-medal::before { background: var(--frontier-medal-gold); }
+.frontier-medal-silver .frontier-rank-medal::before { background: var(--frontier-medal-silver); }
+.frontier-medal-bronze .frontier-rank-medal::before { background: var(--frontier-medal-bronze); }
+.frontier-medal-gold .frontier-rank-medal { color: var(--frontier-wax-dark); }
+.frontier-own-rank {
+  margin: 14px 0 0; padding-top: 12px; border-top: 3px double var(--frontier-paper-line); font: 800 14px Georgia, serif;
+  letter-spacing: 0.04em; color: var(--frontier-ink);
+}
+.frontier-race-record { background: color-mix(in srgb, var(--frontier-paper-light) 50%, transparent); border: 1px dashed var(--frontier-paper-line); border-radius: var(--radius-md, 10px); color: var(--frontier-ink); }
+.frontier-run-record.sharpy-disclosure { border: 1px solid var(--frontier-paper-line); background: color-mix(in srgb, var(--frontier-paper-light) 35%, transparent); color: var(--frontier-ink); }
+.frontier-run-record.sharpy-disclosure > summary:hover { background: color-mix(in srgb, var(--frontier-paper-light) 55%, transparent); }
+.frontier-run-record.sharpy-disclosure > summary:focus-visible { outline-color: var(--frontier-wax); }
+.frontier-run-record .sharpy-disclosure__arrow { color: var(--frontier-ink-soft); }
+.frontier-run-timeline time { color: var(--frontier-ink-soft); }
+.frontier-run-failed .frontier-run-status, .frontier-run-abandoned .frontier-run-status { color: var(--frontier-wax); }
+
+@media (max-width: 600px) {
+  .frontier-contract-overlay { padding: 24px 12px; }
+  .frontier-contract-modal { width: min(730px, calc(100vw - 24px)); }
+  .frontier-parchment { padding: 30px 24px; }
+  .frontier-letter-text { font-size: 17px; }
+  .frontier-ranking-row { gap: 6px; padding: 7px; }
+  .frontier-mini-signature { width: 64px; height: auto; }
+  .frontier-rank-medal { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .frontier-wax-blob, .frontier-wax-emboss { animation: none; }
+}
+.frontier-brand-mark .frontier-wax-blob { width: 100%; height: 100%; }
+.frontier-brand-mark { container-type: size; }
+.frontier-brand-mark .frontier-wax-emboss { font-size: 25cqw; }
+
+/* Physical paper is artwork, never a glass or app-theme surface. The
+   contract wrapper remains transparent intentionally: its child is the paper. */
+html body :is(.frontier-parchment,.frontier-leaderboard,.frontier-race-history) {
+  color-scheme: light;
+  background-color: #f8edcf !important;
+  color: #29170f !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  --text-primary: #29170f;
+  --text-secondary: #51352a;
+  --text-tertiary: #735039;
+  --state-layer-hover: rgb(81 53 42 / .08);
+  --state-layer-pressed: rgb(81 53 42 / .14);
+}
+html body .frontier-contract-overlay .frontier-contract-modal {
+  color-scheme: light;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: transparent;
+}

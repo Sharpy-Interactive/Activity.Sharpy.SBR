@@ -38,9 +38,9 @@ test('wallpaper controller uses caller-owned media resolver and default sources'
 });
 test('actual native UI graph builds as browser modules without platform/server dependencies or media',async()=>{
  const root=fileURLToPath(new URL('../',import.meta.url));
- const entries=['frontier-relic-art.tsx','frontier-dimension-cloth.tsx','frontier-concealments.tsx','frontier-signature-pad.tsx','use-corpse-magnet.ts','frontier-letter-gestures.ts','frontier-wallpaper.ts','cinematic-timeline.ts'];
+ const entries=['frontier-relic-art.tsx','frontier-dimension-cloth.tsx','frontier-concealments.tsx','frontier-signature-pad.tsx','use-corpse-magnet.ts','frontier-letter-gestures.ts','frontier-wallpaper.ts','cinematic-timeline.ts','frontier-letter-scene.tsx','frontier-letter-check.tsx','frontier-race-results.tsx'];
  const result=await build({absWorkingDir:root,entryPoints:entries.map(x=>'src/native/browser/ui/'+x),outdir:'fixture-out',bundle:true,write:false,platform:'browser',format:'esm',metafile:true,external:['react','react/jsx-runtime']});
- assert.ok(Object.keys(result.metafile.inputs).every(path=>path.startsWith('src/native/browser/')));
+ assert.ok(Object.keys(result.metafile.inputs).every(path=>path.startsWith('src/native/browser/') || path === 'src/race-time.ts'));
  const output=result.outputFiles.map(f=>f.text).join('\n');
  assert.ok(output.includes('frontier-relic-art'));assert.ok(output.includes('frontier-signature'));
  assert.ok(!/https?:\/\/sharpichka\.ru|\.mp3|\.ogg|\.webp/.test(output));

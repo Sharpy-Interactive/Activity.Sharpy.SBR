@@ -16,12 +16,24 @@
       "d5faf64bfcf478cd6e29dffc9f6d0e0f32fa8d214e55221cff58d989924f6128",
     "src/native/browser/ui/frontier-dimension-cloth.tsx":
       "0a2af4c8edbb94c96b920702eab12db7fad2b75bd4a28eda74b6eb4624b57451",
+    "src/native/browser/ui/frontier-letter-check.tsx":
+      "e9660e13a06ad95662b4fd477a7495136e458c6eb609769ec2511ef397c218f1",
     "src/native/browser/ui/frontier-letter-gestures.ts":
       "fb7f69781ae76a4e5ab028bcb909578fef7d3fed851a32554b5f927c53771bb9",
+    "src/native/browser/ui/frontier-letter-scene.tsx":
+      "7202d026a512ae19350df83f5ebb07efcb63e6600f252b18ebb25822f949ad26",
+    "src/native/browser/ui/frontier-letter.css":
+      "852966e98bd9b32f4f4f1e0657b4b0669d792b3b405eeca0c32a1d3f18219c35",
+    "src/native/browser/ui/frontier-mini-signature.tsx":
+      "c46aa3cce9e929d9574479cf358ffd835e59afbb0ddb05f3d498a1bbc10e09e3",
+    "src/native/browser/ui/frontier-race-results.tsx":
+      "1e6626ced6d95d89ffd484088e066f58608814f0ccd33ff322fe1a5b9d3fd85d",
     "src/native/browser/ui/frontier-relic-art.css":
       "eb706c993e8944c4843bdae11807f4112da578f5e9af90c12c57a60f5c5ec465",
     "src/native/browser/ui/frontier-relic-art.tsx":
       "eb3b6a3f1ca4cd7c5598b2c5196b2681a8dbaee7daa48ef782fcc21f56bcc52b",
+    "src/native/browser/ui/frontier-results.css":
+      "736051e465ee841faa9e2f4e743b2748c05052f0d348f2f882e7d34ada0aac4c",
     "src/native/browser/ui/frontier-signature-geometry.ts":
       "ba082b98310d9490d6626e15ef3148af22e85795b5ff9399c6b99cace690fe7c",
     "src/native/browser/ui/frontier-signature-pad.css":
@@ -29,7 +41,7 @@
     "src/native/browser/ui/frontier-signature-pad.tsx":
       "54750b14a852fb0c03d348e6f3f48bf18ea918f1ce27e8e921f10a0bc11f4feb",
     "src/native/browser/ui/frontier-types.ts":
-      "71e4bb4f78380d5f8a8e399b4ef9537143257250c6f232f2014228f0db419618",
+      "81f2d499aa5031c16c97caba70ad20c36885969c6bf0c0979faac58d68b738e3",
     "src/native/browser/ui/frontier-wallpaper.ts":
       "ba4b7dfcb719e493fed12d5532b3fbc20b456ffcc555b296d8bcf762acccd577",
     "src/native/browser/ui/use-corpse-magnet.ts":
