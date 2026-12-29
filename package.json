@@ -1,0 +1,22 @@
+{
+  "name": "sharpy-frontier-race-example",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "demo": "npm run build && node demo/cli.mjs",
+    "preview": "npm run build && node demo/server.mjs"
+  },
+  "dependencies": {
+    "@sharpichka/sdk": "0.3.0"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

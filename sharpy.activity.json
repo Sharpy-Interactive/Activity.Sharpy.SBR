@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "id": "frontier-race-example",
+  "name": {"en":"Frontier race","ru":"Гонка по рубежам","uk":"Перегони рубежами","be":"Гонка па рубяжах"},
+  "description": {"en":"A local checkpoint race and activity SDK example.","ru":"Локальная гонка по контрольным точкам и пример SDK активностей.","uk":"Локальні перегони за контрольними точками та приклад SDK активностей.","be":"Лакальная гонка па кантрольных кропках і прыклад SDK актыўнасцей."},
+  "sdkVersion": "1",
+  "entrypoint":"dist/demo/activity.js",
+  "views":["overview","contract"],
+  "immersiveViews":["contract"],
+  "requiresAccount":false,
+  "availability":{"kind":"permanent"}
+}

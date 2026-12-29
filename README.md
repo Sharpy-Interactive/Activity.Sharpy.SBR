@@ -1,2 +1,28 @@
-# Activity.Sharpy.SBR
-Standalone example activity for the Sharpy SDK using frontier racing and achievement progress.
+# Frontier race · Sharpy Activity example
+
+[Русский](README.ru.md)
+
+A standalone, original checkpoint-race example inspired by the established Sharpy race activity. It demonstrates the public Activity SDK using an immutable npm version. It is not the production activity, does not reproduce its story or artwork, and has no access to its host, locations, user sessions, ranking database or secrets.
+
+## Run
+
+Node.js 22+:
+
+```sh
+npm ci
+npm test
+npm run demo
+npm run preview
+```
+
+Open http://127.0.0.1:4174 for the local interactive preview. Accept the contract, collect nine numbered demonstration checkpoints within 15 minutes, and watch the local race history. Clues become easier every 20 seconds. The mock host keeps state in memory only. There are no external requests or permissions; the preview server binds only to localhost and serves a fixed file allowlist.
+
+## Integration boundaries
+
+- `sharpy.activity.json`: strict localized manifest, validated with `sharpy.activities.openManifest()`. The example ID is deliberately different from the reserved built-in activity ID.
+- `src/`: shared generic time formatting and visual physics, plus a local standalone race model.
+- `demo/`: isolated preview/adapter, never a production implementation.
+- `dist/demo/activity.js`: compiled example entrypoint. Commit refreshed build artifacts together with source changes.
+- This is a metadata-import example. The current administrator Git import is restricted to approved immutable organization commits and never executes imported source. The actual production activity remains a separate native host integration.
+
+The MIT license covers only this example's code and original assets, not any other Sharpy project or third-party intellectual property. No third-party art, videos, music or lore are distributed here.

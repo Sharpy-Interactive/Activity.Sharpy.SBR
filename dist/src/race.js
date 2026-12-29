@@ -1,0 +1,42 @@
+/** Local demonstration race only; no production locations, tokens or grants. */
+export const RACE_DURATION_MS = 900_000;
+export const CLUE_STAGE_MS = 20_000;
+export const CHECKPOINT_COUNT = 9;
+export class RaceSession {
+    #startedAt = null;
+    #lastFoundAt = 0;
+    #finishedAt = null;
+    #found = new Set();
+    start(now) {
+        if (!Number.isFinite(now) || this.#startedAt !== null)
+            throw new Error('invalid_race_start');
+        this.#startedAt = now;
+        this.#lastFoundAt = now;
+    }
+    collect(checkpoint, now) {
+        const state = this.snapshot(now);
+        if (state.status !== 'running' || !Number.isInteger(checkpoint) || checkpoint < 0 ||
+            checkpoint >= CHECKPOINT_COUNT || this.#found.has(checkpoint) || now < this.#lastFoundAt)
+            return false;
+        this.#found.add(checkpoint);
+        this.#lastFoundAt = now;
+        if (this.#found.size === CHECKPOINT_COUNT)
+            this.#finishedAt = now;
+        return true;
+    }
+    snapshot(now) {
+        if (!Number.isFinite(now))
+            throw new Error('invalid_clock');
+        const startedAt = this.#startedAt;
+        const deadline = startedAt === null ? null : startedAt + RACE_DURATION_MS;
+        const safeNow = Math.max(startedAt ?? now, now);
+        const status = startedAt === null ? 'ready' : this.#finishedAt !== null ? 'completed' :
+            safeNow >= startedAt + RACE_DURATION_MS ? 'expired' : 'running';
+        const elapsedMs = startedAt === null ? 0 : Math.min(RACE_DURATION_MS, (this.#finishedAt ?? safeNow) - startedAt);
+        return {
+            status, startedAt, deadline, found: [...this.#found],
+            elapsedMs, remainingMs: Math.max(0, RACE_DURATION_MS - elapsedMs),
+            clueStage: Math.min(4, 1 + Math.floor(Math.max(0, safeNow - this.#lastFoundAt) / CLUE_STAGE_MS)),
+        };
+    }
+}

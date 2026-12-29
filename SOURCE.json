@@ -1,0 +1,12 @@
+{
+  "service": "activity-sbr",
+  "coreRevision": "aa437a8c35f34f6cd07379a7bfa9d1a10faf6887",
+  "files": {
+    "src/discovery-physics.ts":
+      "d3b2be56feb28f902cb70511bc98162be0be1ddfffdd1897bd4b1961e42a8491",
+    "src/race-time.ts":
+      "dc873fe42bf4e807c7cfbe3a8eb50225ff55c6d7d5b0f1d9de7413a28287a019",
+    "src/race.ts":
+      "2d0a3b25db82e16c4eb11611fd487e708a24ab716ae33a47a027dd41cc6b7993"
+  }
+}
