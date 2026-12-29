@@ -29,7 +29,9 @@ export interface FrontierProgress<Stamp extends FrontierStamp = string> {
   shareSignature: boolean;
   race: FrontierRace<Stamp> | null;
 }
-export type FrontierReveal = { part: RelicId; slotId: string; token: string };
+/** Presentation receives only the revealed part and slot, never the proof. */
+export type FrontierReveal = Readonly<{ part: RelicId; slotId: string }>;
+type FrontierRevealProof = FrontierReveal & { token: string };
 /** Key is a translation key, not arbitrary HTML or a user identity. */
 export type FrontierWhisper = { part: RelicId; slotId: FrontierSlotId | null; stage: FrontierClueStage; key: string; remaining: number; switchInMs: number };
 
@@ -125,18 +127,35 @@ export function createFrontierSession<Stamp extends FrontierStamp = string>(opti
   let sessionOwner = "";
   let sessionGeneration = 0;
   let progressRevision = 0;
-  let reveals: FrontierReveal[] = [];
+  let reveals: FrontierRevealProof[] = [];
   const listeners = new Set<() => void>();
   const revealListeners = new Set<() => void>();
-  const EMPTY_REVEALS: readonly FrontierReveal[] = [];
+  const EMPTY_REVEALS: readonly FrontierReveal[] = Object.freeze([]);
+  let visibleReveals: readonly FrontierReveal[] = EMPTY_REVEALS;
+  function replaceReveals(next: FrontierRevealProof[]): void {
+    // Keep an immutable stable projection for useSyncExternalStore. Proofs
+    // are confined to this session and its authenticated find operation.
+    reveals = next;
+    visibleReveals = next.length
+      ? Object.freeze(next.map(({part, slotId}) => Object.freeze({part, slotId})))
+      : EMPTY_REVEALS;
+    revealListeners.forEach(listener => listener());
+  }
   function notify(): void { listeners.forEach((listener) => listener()); }
   function setProgress(next: FrontierProgress<Stamp>): void {
     progressRevision++;
     if (progress.race?.id !== next.race?.id) {
-      reveals = []; revealListeners.forEach((fn) => fn()); setWhisper(null);
+      if (reveals.length) replaceReveals([]);
+      setWhisper(null);
+    }
+    if (next.race?.status !== 'running') {
+      if (reveals.length) replaceReveals([]);
+      setWhisper(null);
+    } else {
+      const remaining = reveals.filter(reveal => !next.race?.findings.some(finding => finding.part === reveal.part));
+      if (remaining.length !== reveals.length) replaceReveals(remaining);
     }
     progress = next;
-    if (next.race?.status !== 'running') setWhisper(null);
     notify();
   }
   /** In-memory progress belongs to the verified account, never the device. */
@@ -146,8 +165,7 @@ export function createFrontierSession<Stamp extends FrontierStamp = string>(opti
     sessionGeneration++;
     loading = false;
     setProgress(EMPTY_PROGRESS);
-    reveals = [];
-    revealListeners.forEach(listener => listener());
+    if (reveals.length) replaceReveals([]);
   }
   function subscribeProgress(listener: () => void): () => void {
     listeners.add(listener);
@@ -158,7 +176,7 @@ export function createFrontierSession<Stamp extends FrontierStamp = string>(opti
     return () => { revealListeners.delete(listener); };
   }
   function getProgress(): FrontierProgress<Stamp> { return progress; }
-  function getReveals(): readonly FrontierReveal[] { return reveals; }
+  function getReveals(): readonly FrontierReveal[] { return visibleReveals; }
   async function refreshFrontier(): Promise<void> {
     if (loading) return;
     loading = true;
@@ -198,10 +216,9 @@ export function createFrontierSession<Stamp extends FrontierStamp = string>(opti
     const generation = sessionGeneration;
     const result = await options.transport.reveal({ runId: race.id, slotId });
     if (generation !== sessionGeneration || !result || progress.race?.id !== race.id || progress.race.status !== 'running' || progress.race.findings.some(item => item.part === result.part)) return;
-    reveals = [...reveals.filter((r) => r.slotId !== slotId), { ...result, slotId }];
-    revealListeners.forEach((listener) => listener());
+    replaceReveals([...reveals.filter((r) => r.slotId !== slotId), { part: result.part, token: result.token, slotId }]);
   }
-  function frontierDeveloperReveal(): FrontierReveal | undefined { return reveals.find((reveal) => reveal.slotId === 'developer'); }
+  function frontierDeveloperReveal(): FrontierReveal | undefined { return visibleReveals.find((reveal) => reveal.slotId === 'developer'); }
   async function findFrontier(part: RelicId, slotId: string, expectedRunId?: string): Promise<void> {
     const race = progress.race;
     const found = reveals.find((r) => r.slotId === slotId && r.part === part);
@@ -210,8 +227,8 @@ export function createFrontierSession<Stamp extends FrontierStamp = string>(opti
     const result = await options.transport.find({ runId: race.id, part, slotId, token: found.token });
     if (generation !== sessionGeneration || progress.race?.id !== race.id) throw new Error("frontier_session_changed");
     setProgress({ ...progress, race: result });
-    reveals = reveals.filter((r) => r.part !== part);
-    revealListeners.forEach((listener) => listener());
+    const remaining = reveals.filter((r) => r.part !== part);
+    if (remaining.length !== reveals.length) replaceReveals(remaining);
     await refreshFrontierWhisper();
   }
   async function assembleFrontier(): Promise<void> {

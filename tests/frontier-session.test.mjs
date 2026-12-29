@@ -67,7 +67,10 @@ test('sign preserves previous finished race and cooldown denial; a late status c
 });
 test('reveal/find/assemble/abandon use exact authenticated transport shape and preserve emitted progress',async()=>{
   const f=fixture();await f.session.startFrontier();await f.session.revealFrontier('developer');await f.session.revealFrontier('developer');
-  const reveal=f.session.frontierDeveloperReveal();assert.deepEqual(reveal,{part:'heart',slotId:'developer',token:'opaque-test-token'});
+  const reveal=f.session.frontierDeveloperReveal();assert.deepEqual(reveal,{part:'heart',slotId:'developer'});
+  assert.equal(f.session.getReveals(),f.session.getReveals());
+  assert(Object.isFrozen(f.session.getReveals()) && Object.isFrozen(reveal));
+  assert.equal(JSON.stringify(f.session.getReveals()).includes('opaque-test-token'),false);
   await assert.rejects(f.session.findFrontier('heart','developer','different-run'),/frontier_reveal_required/);
   await f.session.findFrontier('heart','developer','run-a');
   assert(isFound(f.session.getProgress(),'heart'));assert.deepEqual(f.session.getReveals(),[]);
@@ -115,4 +118,17 @@ test('legacy whisper derives clue stage from injected clock, modern server key p
   const starting=finish.session.startFrontier();await Promise.resolve();await finish.session.assembleFrontier();
   late.resolve({part:'heart',key:'clue_developer',stage:'clue1',remaining:9,switchInMs:20000});await starting;
   assert.equal(finish.session.currentFrontierWhisper(),null);
+});
+
+test('completed or refreshed found run releases private proof and projected snapshot', async () => {
+  const first=fixture();await first.session.startFrontier();await first.session.revealFrontier('developer');
+  await first.session.assembleFrontier();
+  assert.deepEqual(first.session.getReveals(),[]);
+  assert.equal(first.session.frontierDeveloperReveal(),undefined);
+  await assert.rejects(first.session.findFrontier('heart','developer'),/frontier_reveal_required/);
+  const second=fixture();await second.session.startFrontier();await second.session.revealFrontier('developer');
+  second.setStatus(signed(race('run-a',{findings:[{part:'heart',slotId:'developer',foundAt:iso(start),order:1,elapsedMs:0,sincePreviousMs:0}]})));
+  await second.session.refreshFrontier();
+  assert.deepEqual(second.session.getReveals(),[]);
+  await assert.rejects(second.session.findFrontier('heart','developer'),/frontier_reveal_required/);
 });

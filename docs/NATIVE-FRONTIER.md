@@ -49,3 +49,20 @@ they cannot access the main document, current session identity, or raw native
 transport. The worker preview remains a separately bundled example. The
 existing native host adapter preserves legacy SBR progress and presentation
 while the generic imported runtime continues to evolve.
+
+## Owned operation contract
+
+`frontier-operations.ts` defines the native activity's namespace (`sbr`)
+and typed operations for actual signature, race, clues, discoveries and
+results. A trusted host binds exactly those operations to authenticated
+handlers using the SDK's local activity-operation mechanism. No dotted path,
+dynamic endpoint, owner identity or generic remote execution is provided by
+the activity. The host-provided client must already be bound to the exact
+namespace; this check prevents accidental wiring, not unauthorized access.
+
+The worker preview still uses the currently published SDK version and does
+not receive the native operation client. The application session retains
+the opaque reveal proof privately and projects only the part/slot to React;
+only the authenticated find operation receives the proof. Ownership and
+server-verified race completion remain enforced by the host. Native panel
+grant context is deliberately outside this operation contract.
