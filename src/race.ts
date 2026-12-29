@@ -1,6 +1,7 @@
 /** Local demonstration race only; no production locations, tokens or grants. */
-export const RACE_DURATION_MS = 900_000;
-export const CLUE_STAGE_MS = 20_000;
+import { FRONTIER_RUN_MS, FRONTIER_CLUE_STEP_MS, FRONTIER_CLUE_STAGES, frontierClueStage } from './race-rules.js';
+export const RACE_DURATION_MS = FRONTIER_RUN_MS;
+export const CLUE_STAGE_MS = FRONTIER_CLUE_STEP_MS;
 export const CHECKPOINT_COUNT = 9;
 export type RaceStatus = 'ready' | 'running' | 'completed' | 'expired';
 export interface RaceSnapshot {
@@ -46,7 +47,7 @@ export class RaceSession {
     return {
       status, startedAt, deadline, found: [...this.#found],
       elapsedMs, remainingMs: Math.max(0, RACE_DURATION_MS - elapsedMs),
-      clueStage: Math.min(4, 1 + Math.floor(Math.max(0, safeNow - this.#lastFoundAt) / CLUE_STAGE_MS)),
+      clueStage: FRONTIER_CLUE_STAGES.indexOf(frontierClueStage(safeNow - this.#lastFoundAt)) + 1,
     };
   }
 }

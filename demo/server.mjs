@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 const files=new Map([
  ['/',['demo/index.html','text/html']], ['/demo/style.css',['demo/style.css','text/css']], ['/demo/preview.mjs',['demo/preview.mjs','text/javascript']],
  ['/dist/demo/activity.js',['dist/demo/activity.js','text/javascript']], ['/dist/src/race.js',['dist/src/race.js','text/javascript']],
- ['/dist/src/race-time.js',['dist/src/race-time.js','text/javascript']], ['/sharpy.activity.json',['sharpy.activity.json','application/json']],
+ ['/dist/src/race-time.js',['dist/src/race-time.js','text/javascript']], ['/dist/src/race-rules.js',['dist/src/race-rules.js','text/javascript']], ['/sharpy.activity.json',['sharpy.activity.json','application/json']],
  ['/sdk/activities.js',['node_modules/@sharpichka/sdk/dist/activities.js','text/javascript']], ['/sdk/core.js',['node_modules/@sharpichka/sdk/dist/core.js','text/javascript']],
 ]);
 createServer(async(req,res)=>{

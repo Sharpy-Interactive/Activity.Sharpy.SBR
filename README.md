@@ -20,7 +20,7 @@ Open http://127.0.0.1:4174 for the local interactive preview. Accept the contrac
 ## Integration boundaries
 
 - `sharpy.activity.json`: strict localized manifest, validated with `sharpy.activities.openManifest()`. The example ID is deliberately different from the reserved built-in activity ID.
-- `src/`: shared generic time formatting and visual physics, plus a local standalone race model.
+- `src/`: shared generic timing constants, progressive clue stages, countdown and elapsed formatting, visual physics, plus a local standalone race model.
 - `demo/`: isolated preview/adapter, never a production implementation.
 - `dist/demo/activity.js`: compiled example entrypoint. Commit refreshed build artifacts together with source changes.
 - This is a metadata-import example. The current administrator Git import is restricted to approved immutable organization commits and never executes imported source. The actual production activity remains a separate native host integration.

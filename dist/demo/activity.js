@@ -1,6 +1,6 @@
 import { sharpy } from '@sharpichka/sdk/activities';
 import { RaceSession, CHECKPOINT_COUNT } from '../src/race.js';
-import { formatFrontierDuration } from '../src/race-time.js';
+import { formatClock, formatFrontierDuration } from '../src/race-time.js';
 export function openRace(manifest) {
     return sharpy.activities.openManifest(manifest);
 }
@@ -24,7 +24,7 @@ export class LocalRaceHost {
     }
     overview(now) {
         const state = this.#session.snapshot(now);
-        return { ...state, total: CHECKPOINT_COUNT, clock: formatFrontierDuration(state.remainingMs, false),
+        return { ...state, total: CHECKPOINT_COUNT, clock: formatClock(state.remainingMs),
             leaderboard: [...this.#history].sort((a, b) => a - b).map(format => formatFrontierDuration(format)),
             history: this.#history.map(format => formatFrontierDuration(format)) };
     }

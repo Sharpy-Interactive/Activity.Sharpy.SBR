@@ -1,0 +1,9 @@
+/** Shared display timing and clue progression. The host owns the authoritative
+ * race start, deadline, discoveries, standings and grants. */
+export const FRONTIER_RUN_MS = 900_000;
+export const FRONTIER_CRITICAL_MS = 60_000;
+export const FRONTIER_CLUE_STEP_MS = 20_000;
+export const FRONTIER_CLUE_STAGES = ['clue1', 'clue2', 'clue3', 'clue4'];
+export const frontierClueStage = (sinceMs) => FRONTIER_CLUE_STAGES[Math.min(FRONTIER_CLUE_STAGES.length - 1, Math.floor(Math.max(0, sinceMs) / FRONTIER_CLUE_STEP_MS))];
+/** Milliseconds until the clue gets simpler again; 0 once the final instruction is shown. */
+export const frontierClueSwitchInMs = (sinceMs) => frontierClueStage(sinceMs) === 'clue4' ? 0 : FRONTIER_CLUE_STEP_MS - (Math.max(0, sinceMs) % FRONTIER_CLUE_STEP_MS);
