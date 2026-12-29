@@ -31,3 +31,5 @@ Open http://127.0.0.1:4174 for the local interactive preview. Accept the contrac
 - Git import is restricted to approved immutable organization commits. Metadata approval is separate from artifact approval; reviewed-worker preview is admin-only and off by default. The native production activity still uses its authenticated host integration. The separate Worker has local state only.
 
 The MIT license covers only this example's code and original assets, not any other Sharpy project or third-party intellectual property. No third-party art, videos, music or lore are distributed here.
+
+The production session transition model `src/native/browser/frontier-session.ts` is also public. Each instance accepts a typed trusted host transport, clock, cancellable schedule and authentication-failure predicate. It retains existing progress, reveals and whispers, and does not import React, DOM globals or the platform API. Owner is an opaque local session key, not sent through transport. The host remains responsible for authorization, signed race cooldowns, tokens, persistence and grants; no run IDs or reveal tokens are exposed to the reviewed preview Worker.

@@ -4,6 +4,8 @@
   "files": {
     "src/discovery-physics.ts":
       "d3b2be56feb28f902cb70511bc98162be0be1ddfffdd1897bd4b1961e42a8491",
+    "src/native/browser/frontier-session.ts":
+      "51fb72654bce4eba4cf609e7b7dc2fe369f2f9cee01fdef990325bb2a55c7c66",
     "src/native/browser/frontier-slots.ts":
       "bcac5b14c0dd4f92d573a198a5eb29b5a95f39a2d310411a31e15c4c4c090d8d",
     "src/native/browser/ui/cinematic-timeline.ts":
