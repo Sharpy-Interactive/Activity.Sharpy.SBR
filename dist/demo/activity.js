@@ -17,15 +17,16 @@ export class LocalRaceHost {
         const collected = this.#session.collect(checkpoint, now);
         const state = this.#session.snapshot(now);
         if (state.status === 'completed' && !this.#saved) {
-            this.#history.push(state.elapsedMs);
+            this.#history.push({ elapsedMs: state.elapsedMs, completedAt: now });
             this.#saved = true;
         }
         return collected;
     }
+    readCompletedRaceTimes() { return this.#history.map(run => ({ ...run })); }
     overview(now) {
         const state = this.#session.snapshot(now);
         return { ...state, total: CHECKPOINT_COUNT, clock: formatClock(state.remainingMs),
-            leaderboard: [...this.#history].sort((a, b) => a - b).map(format => formatFrontierDuration(format)),
-            history: this.#history.map(format => formatFrontierDuration(format)) };
+            leaderboard: this.#history.map(run => run.elapsedMs).sort((a, b) => a - b).map(format => formatFrontierDuration(format)),
+            history: this.#history.map(run => formatFrontierDuration(run.elapsedMs)) };
     }
 }
