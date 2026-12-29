@@ -8,11 +8,13 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
-    "test": "npm run artifact && node --test tests/*.test.mjs",
+    "build": "npm run metadata && tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
+    "test": "npm run metadata:check && npm run artifact && node --test tests/*.test.mjs",
     "demo": "npm run build && node demo/cli.mjs",
     "preview": "npm run artifact && node demo/server.mjs",
-    "artifact": "npm run build && node scripts/build-artifact.mjs"
+    "artifact": "npm run build && node scripts/build-artifact.mjs",
+    "metadata": "node scripts/metadata.mjs",
+    "metadata:check": "node scripts/metadata.mjs --check"
   },
   "dependencies": {
     "@sharpichka/sdk": "0.8.0"

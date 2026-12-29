@@ -1,0 +1,27 @@
+{
+  "locale": "en",
+  "name": "Frontier race",
+  "description": "A local checkpoint race and activity SDK example.",
+  "achievements": {
+    "frontier-race": {
+      "title": "Frontier race",
+      "description": "Complete a Frontier race."
+    },
+    "frontier-completed": {
+      "title": "Steel Ball Run",
+      "description": "Finish the race and collect all nine parts."
+    },
+    "frontier-bronze": {
+      "title": "Bronze medalist",
+      "description": "Earn a Steel Ball Run bronze medal."
+    },
+    "frontier-silver": {
+      "title": "Silver medalist",
+      "description": "Earn a Steel Ball Run silver medal."
+    },
+    "frontier-gold": {
+      "title": "Gold medalist",
+      "description": "Earn a Steel Ball Run gold medal."
+    }
+  }
+}

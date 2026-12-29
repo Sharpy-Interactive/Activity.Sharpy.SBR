@@ -1,0 +1,27 @@
+{
+  "locale": "ru",
+  "name": "Гонка по рубежам",
+  "description": "Локальная гонка по контрольным точкам и пример SDK активностей.",
+  "achievements": {
+    "frontier-race": {
+      "title": "Забег SBR",
+      "description": "Завершить забег SBR."
+    },
+    "frontier-completed": {
+      "title": "Steel Ball Run",
+      "description": "Завершить забег и собрать все девять частей."
+    },
+    "frontier-bronze": {
+      "title": "Бронзовый призёр",
+      "description": "Получить бронзовую медаль Steel Ball Run."
+    },
+    "frontier-silver": {
+      "title": "Серебряный призёр",
+      "description": "Получить серебряную медаль Steel Ball Run."
+    },
+    "frontier-gold": {
+      "title": "Золотой призёр",
+      "description": "Получить золотую медаль Steel Ball Run."
+    }
+  }
+}

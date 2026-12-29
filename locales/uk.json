@@ -1,0 +1,27 @@
+{
+  "locale": "uk",
+  "name": "Перегони рубежами",
+  "description": "Локальні перегони за контрольними точками та приклад SDK активностей.",
+  "achievements": {
+    "frontier-race": {
+      "title": "Забіг SBR",
+      "description": "Завершити забіг SBR."
+    },
+    "frontier-completed": {
+      "title": "Steel Ball Run",
+      "description": "Завершити забіг і зібрати всі дев’ять частин."
+    },
+    "frontier-bronze": {
+      "title": "Бронзовий призер",
+      "description": "Здобути бронзову медаль Steel Ball Run."
+    },
+    "frontier-silver": {
+      "title": "Срібний призер",
+      "description": "Здобути срібну медаль Steel Ball Run."
+    },
+    "frontier-gold": {
+      "title": "Золотий призер",
+      "description": "Здобути золоту медаль Steel Ball Run."
+    }
+  }
+}

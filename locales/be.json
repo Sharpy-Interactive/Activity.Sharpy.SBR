@@ -1,0 +1,27 @@
+{
+  "locale": "be",
+  "name": "Гонка па рубяжах",
+  "description": "Лакальная гонка па кантрольных кропках і прыклад SDK актыўнасцей.",
+  "achievements": {
+    "frontier-race": {
+      "title": "Забег SBR",
+      "description": "Завяршыць забег SBR."
+    },
+    "frontier-completed": {
+      "title": "Steel Ball Run",
+      "description": "Завяршыць забег і сабраць усе дзевяць частак."
+    },
+    "frontier-bronze": {
+      "title": "Бронзавы прызёр",
+      "description": "Атрымаць бронзавы медаль Steel Ball Run."
+    },
+    "frontier-silver": {
+      "title": "Сярэбраны прызёр",
+      "description": "Атрымаць сярэбраны медаль Steel Ball Run."
+    },
+    "frontier-gold": {
+      "title": "Залаты прызёр",
+      "description": "Атрымаць залаты медаль Steel Ball Run."
+    }
+  }
+}
