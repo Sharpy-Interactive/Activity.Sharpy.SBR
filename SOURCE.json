@@ -1,9 +1,17 @@
 {
   "service": "activity-sbr",
-  "coreRevision": "aa437a8c35f34f6cd07379a7bfa9d1a10faf6887",
+  "coreRevision": "639bc37b97e0772d92504b7fab772c704d496db6",
   "files": {
     "src/discovery-physics.ts":
       "d3b2be56feb28f902cb70511bc98162be0be1ddfffdd1897bd4b1961e42a8491",
+    "src/native/browser/frontier-slots.ts":
+      "bcac5b14c0dd4f92d573a198a5eb29b5a95f39a2d310411a31e15c4c4c090d8d",
+    "src/native/server/frontier-collectible-rules.ts":
+      "c64e446863cbb80995404c8be5905ddabf6b688ef20524c32445d548ca0f9a6a",
+    "src/native/server/frontier-race-audit.ts":
+      "1cf03f30938a4a407e04175f5e791049ec9fb246939addf33eb6c465da7df5a0",
+    "src/native/server/frontier-rules.ts":
+      "1e5abb478140d1415433d4bc713f88af029fd55d3d42e7d6ce97d58047763df5",
     "src/race-rules.ts":
       "a8943663d7acc928e23017377858744b02eceda15f7fe141f79cc9222636d8ec",
     "src/race-time.ts":
