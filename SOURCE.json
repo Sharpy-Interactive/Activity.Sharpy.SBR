@@ -24,6 +24,8 @@
       "d5faf64bfcf478cd6e29dffc9f6d0e0f32fa8d214e55221cff58d989924f6128",
     "src/native/browser/ui/frontier-dimension-cloth.tsx":
       "0a2af4c8edbb94c96b920702eab12db7fad2b75bd4a28eda74b6eb4624b57451",
+    "src/native/browser/ui/frontier-header-map.tsx":
+      "37e6a76c722d25b552e7a980e2859fb1f6937151f0638977978da8917bf9e56c",
     "src/native/browser/ui/frontier-letter-check.tsx":
       "e9660e13a06ad95662b4fd477a7495136e458c6eb609769ec2511ef397c218f1",
     "src/native/browser/ui/frontier-letter-gestures.ts":
@@ -34,6 +36,8 @@
       "852966e98bd9b32f4f4f1e0657b4b0669d792b3b405eeca0c32a1d3f18219c35",
     "src/native/browser/ui/frontier-mini-signature.tsx":
       "c46aa3cce9e929d9574479cf358ffd835e59afbb0ddb05f3d498a1bbc10e09e3",
+    "src/native/browser/ui/frontier-quest.css":
+      "5d965feae2639ab476ad27652e8e3c25caa20224e634177180bf19bff3f56e3a",
     "src/native/browser/ui/frontier-race-results.tsx":
       "1e6626ced6d95d89ffd484088e066f58608814f0ccd33ff322fe1a5b9d3fd85d",
     "src/native/browser/ui/frontier-relic-art.css":

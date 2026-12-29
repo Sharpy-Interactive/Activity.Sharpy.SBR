@@ -1,0 +1,990 @@
+@import './frontier-anomaly.css';
+/* MAIN-host quest surfaces. Structure, radii, timing and stacking come from the theme tokens;
+ * the only literal colours are the in-world "parchment / blood / gold" accents declared once here. */
+:root {
+  --frontier-gold: #e6b86a;
+  --frontier-love: #e9899f;
+  --frontier-blood: #7a1c24;
+  --frontier-bone: #d9c7a3;
+  --frontier-alarm: #ff5f7e;
+}
+
+/* ───────── Header: bib tag, timer, progress, anatomical map ───────── */
+.frontier-header-map { position: relative; display: flex; align-items: center; }
+.frontier-header-trigger {
+  display: flex; align-items: center; gap: 10px; min-height: 36px; padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--frontier-gold) 55%, transparent);
+  border-radius: var(--radius-btn);
+  background: color-mix(in srgb, var(--frontier-gold) 10%, var(--bg-surface));
+  color: var(--text-primary); cursor: pointer; white-space: nowrap;
+  font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+  transition: background var(--motion-duration-short) var(--motion-easing-emphasized);
+}
+.frontier-header-trigger:hover { background: color-mix(in srgb, var(--frontier-gold) 10%, var(--bg-surface)) linear-gradient(var(--state-layer-hover), var(--state-layer-hover)); }
+.frontier-header-trigger:focus-visible { outline: 2px solid var(--frontier-gold); outline-offset: 2px; }
+.frontier-header-trigger [data-bib] { padding: 1px 6px; border-radius: var(--radius-xs); background: var(--frontier-gold); color: var(--bg-surface); font-weight: 800; }
+.frontier-timer { font-weight: 650; }
+.frontier-timer-critical { color: var(--frontier-alarm); font-weight: 800; animation: frontier-timer-alarm 0.8s ease-in-out infinite; }
+@keyframes frontier-timer-alarm { 50% { opacity: 0.6; filter: drop-shadow(0 0 8px var(--frontier-alarm)); } }
+
+[data-header-menu-popover].frontier-map-popover {
+  position: fixed; top: 0; left: 0; right: auto; z-index: var(--z-header-menu);
+  width: min(335px, calc(100vw - 22px)); max-height: min(640px, calc(100dvh - 90px));
+  display: flex; flex-direction: column; overflow: hidden; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--frontier-gold) 45%, transparent);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface-container); color: var(--text-primary);
+}
+.frontier-map-scroll { box-sizing: border-box; flex: 1 1 auto; min-height: 0; padding: 16px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--text-tertiary) transparent; }
+.frontier-map-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 700; }
+.frontier-map-heading strong { font-size: var(--text-base); }
+.frontier-map-count { padding: 2px 10px; border-radius: var(--radius-full); background: color-mix(in srgb, var(--frontier-gold) 18%, transparent); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.frontier-body-map { display: flex; justify-content: center; height: 216px; margin: 10px 0 14px; overflow: hidden; }
+.frontier-body-silhouette { flex: none; width: 137px; height: 216px; max-width: none; overflow: visible; }
+.frontier-body-silhouette .anatomy-body { fill: var(--bg-surface-container-high); stroke: var(--text-tertiary); stroke-width: 1.4; }
+.frontier-body-silhouette .anatomy-line { fill: none; stroke: var(--text-tertiary); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.6; }
+.anatomy-dot { fill: var(--bg-surface); stroke: var(--text-tertiary); stroke-width: 1.5; transition: fill var(--motion-duration-medium), stroke var(--motion-duration-medium); }
+.anatomy-dot[data-found] { fill: var(--frontier-gold); stroke: var(--frontier-gold); }
+.anatomy-dot[data-searching] { stroke: var(--frontier-love); animation: frontier-dot-pulse 1.8s ease-in-out infinite; }
+.anatomy-dot[data-selected] { stroke-width: 3; }
+@keyframes frontier-dot-pulse { 50% { stroke-width: 4; stroke-opacity: 0.4; } }
+.frontier-part-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.frontier-part-card {
+  position: relative; display: grid; justify-items: center; gap: 2px; width: 100%; padding: 8px 4px 6px; border: 1px solid transparent;
+  border-radius: var(--radius-md); background: var(--bg-surface-container-high); color: var(--text-secondary); cursor: pointer;
+  transition: background var(--motion-duration-short), border-color var(--motion-duration-short);
+}
+.frontier-part-card:hover { background: color-mix(in srgb, var(--bg-surface-container-high), var(--state-layer-hover)); }
+.frontier-part-card:focus-visible { outline: 2px solid var(--frontier-gold); outline-offset: 1px; }
+.frontier-part-card:not([data-found]) svg { filter: grayscale(1) brightness(0.7); opacity: 0.6; }
+.frontier-part-card[data-found] { color: var(--text-primary); border-color: color-mix(in srgb, var(--frontier-gold) 45%, transparent); }
+.frontier-part-card[data-searching] { border-color: var(--frontier-love); }
+.frontier-part-card[data-selected] { background: color-mix(in srgb, var(--frontier-gold) 14%, var(--bg-surface-container-high)); }
+.frontier-part-name { font-size: var(--text-2xs); line-height: 1.2; text-align: center; }
+.frontier-part-order { position: absolute; top: 4px; right: 6px; font-size: var(--text-2xs); color: var(--frontier-gold); font-variant-numeric: tabular-nums; }
+.frontier-whisper { display: grid; gap: 4px; margin: 12px 0 4px; padding: 10px 12px; border-radius: var(--radius-md); border-left: 3px solid var(--frontier-gold); background: var(--bg-surface-container-high); font-size: var(--text-sm); font-style: italic; color: var(--text-secondary); }
+.frontier-whisper:is([data-stage='clue2'], [data-stage='clue3'], [data-stage='clue4']) { font-style: normal; border-left-color: var(--frontier-love); color: var(--text-primary); }
+.frontier-whisper-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.frontier-whisper-arrow { display: grid; place-items: center; width: 32px; height: 32px; flex-shrink: 0; border: 0; border-radius: var(--radius-full); background: var(--bg-surface-container); color: var(--text-primary); cursor: pointer; font-size: 24px; }
+.frontier-whisper-arrow:disabled { opacity: .35; cursor: default; }
+.frontier-whisper-arrow:focus-visible { outline: 2px solid var(--frontier-gold); outline-offset: 2px; }
+.frontier-whisper-steps { display: flex; align-items: center; gap: 4px; }
+.frontier-whisper-steps i { width: 14px; height: 3px; border-radius: var(--radius-full); background: var(--text-tertiary); opacity: 0.4; }
+.frontier-whisper-steps i[data-on] { background: var(--frontier-gold); opacity: 1; }
+.frontier-whisper-steps i[data-current] { background: var(--frontier-love); opacity: 1; }
+.frontier-whisper-stage { font-size: var(--text-2xs); font-style: normal; font-weight: 700; letter-spacing: 0.02em; color: var(--frontier-gold); }
+.frontier-map-caption { margin: 8px 0 0; font-size: var(--text-sm); color: var(--text-secondary); }
+.frontier-map-popover .frontier-seal-button { display: block; margin: 10px auto 0; }
+
+/* ───────── Anomalies: additive hotspots next to real controls ───────── */
+.frontier-floating-anchor { position: fixed; z-index: var(--z-effect-overlay); transform: translate(-50%, -50%); }
+/* ───────── Race end: RETIRED and Gazette share the cinematic layer ───────── */
+.frontier-retired, .frontier-race-result-overlay { z-index: var(--z-theme-cinematic, 2147483647); }
+.frontier-retired {
+  position: fixed; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; overflow-y: auto;
+  padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--bg-canvas) 92%, transparent); color: var(--text-primary); text-align: center;
+}
+.frontier-retired > strong { font: 900 clamp(54px, 13vw, 150px) Georgia, serif; letter-spacing: 0.09em; color: var(--frontier-blood); text-shadow: 4px 4px 0 var(--bg-surface-container-high); }
+.frontier-retired > button, .frontier-gazette button { padding: 10px 20px; border: 1px solid var(--text-tertiary); border-radius: var(--radius-btn); background: transparent; color: inherit; cursor: pointer; }
+.frontier-gazette {
+  position: relative; isolation: isolate; overflow: hidden;
+  width: min(600px, 96vw); box-sizing: border-box; padding: 40px 25px;
+  text-align: center; color: #311a12;
+  background:
+    radial-gradient(ellipse at 22% 18%, rgb(112 71 38 / .075), transparent 24%),
+    radial-gradient(ellipse at 79% 76%, rgb(104 61 29 / .09), transparent 28%),
+    radial-gradient(ellipse at 64% 24%, #f9e9ca, #e8cda1 65%, #b88a56);
+  border: 8px double #7a512e; border-radius: var(--radius-xs);
+  box-shadow: inset 0 0 35px rgb(79 42 20 / .27), 0 22px 55px rgb(0 0 0 / .45);
+}
+.frontier-gazette::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 32% 19% at 10% 74%, rgb(112 70 38 / .07), transparent 78%),
+    radial-gradient(ellipse 24% 32% at 91% 12%, rgb(110 67 38 / .08), transparent 80%),
+    radial-gradient(ellipse 17% 24% at 53% 85%, rgb(119 80 44 / .055), transparent 85%),
+    repeating-linear-gradient(6deg, rgb(94 61 31 / .018) 0 1px, transparent 1px 5px);
+}
+.frontier-gazette h2 {
+  font: 900 clamp(25px, 5vw, 43px) Georgia, serif; letter-spacing: 0.09em;
+  color: #f0c465; -webkit-text-stroke: .7px #57361e;
+  text-shadow: 1px 1px 0 #57361e, -1px -1px 0 #57361e, 0 2px 3px rgb(72 43 19 / .32);
+}
+.frontier-gazette strong { display: block; margin: 20px 0; font: 700 22px Georgia, serif; }
+
+@media (prefers-reduced-motion: reduce) {
+  .frontier-timer-critical, .frontier-hotspot--mandom[data-stage='visible'], .anatomy-dot[data-searching] { animation: none; }
+  .frontier-hotspot, .frontier-part-card, .anatomy-dot, .frontier-cloth-xray { transition: none; }
+}
+
+/* Peeling reveals the existing anatomical drawing; unlike a blank overlay,
+ * the x-ray always holds the real relic SVG. Never move the clickable target. */
+.frontier-dimension-xray {
+  z-index: 1;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 82%);
+  mask-image: radial-gradient(ellipse at 50% 50%, #000 20%, transparent 82%);
+}
+.frontier-dimension[data-near] .frontier-dimension-xray,
+.frontier-dimension-cloth:focus-visible .frontier-dimension-xray {
+  opacity: .83;
+  filter: blur(1.5px) drop-shadow(0 0 9px #ed95ab);
+}
+.frontier-dimension--cloth .frontier-dimension-cloth {
+  touch-action: none;
+  --frontier-peel: 0%;
+}
+.frontier-dimension--cloth .frontier-dimension-cloth::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 3px;
+  border-radius: 12px;
+  background: repeating-linear-gradient(130deg,#583344da 0 6px,#916070e6 7px 12px,#382330df 13px 19px);
+  box-shadow: inset 0 0 13px #e5b08a8a;
+  clip-path: inset(0 0 0 var(--frontier-peel));
+  pointer-events: none;
+}
+.frontier-dimension--cloth .frontier-dimension-peel {
+  z-index: 3;
+  inset: 3px auto 3px 0;
+  width: var(--frontier-peel, 0%);
+  border: 0;
+  border-right: 2px solid #f0c68f;
+  background: linear-gradient(90deg, transparent, #f4b6bf35);
+  transform: none;
+  opacity: 1;
+}
+.frontier-dimension-glitch { z-index: 4; }
+.frontier-dimension[data-reduced-motion] .frontier-dimension-cloth::after {
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontier-dimension--cloth .frontier-dimension-cloth::after {
+    transition: none;
+  }
+}
+
+/* ARG stealth mode: an unvisited relic is NOT a permanent marker.
+ * Only the cursor's immediate vicinity or keyboard focus may expose a hint.
+ * Nothing in this block uses a native title or a hover tooltip. */
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth {
+  opacity: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: opacity 160ms ease;
+}
+.frontier-dimension:not(.is-uncovered)[data-near] .frontier-dimension-cloth,
+.frontier-dimension:not(.is-uncovered):focus-within .frontier-dimension-cloth {
+  opacity: .3;
+}
+.frontier-dimension:not(.is-uncovered)[data-near] .frontier-dimension-cloth:hover,
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth:focus-visible {
+  opacity: .55;
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth::before {
+  opacity: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-glitch,
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-puzzle-slider,
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-hold {
+  opacity: 0;
+}
+.frontier-dimension:not(.is-uncovered)[data-near] .frontier-dimension-xray,
+.frontier-dimension:not(.is-uncovered):focus-within .frontier-dimension-xray {
+  opacity: .18;
+  filter: blur(4px);
+}
+.frontier-dimension:not(.is-uncovered):not([data-near]) .frontier-dimension-peel {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth {
+    transition: none;
+  }
+}
+
+/* ARG visibility: the mystery is concealed until the pointer approaches.
+ * Reduced motion disables animation, NEVER the concealment rule. */
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth {
+  opacity: 0;
+  box-shadow: none;
+  filter: none;
+  transition: opacity 180ms ease;
+}
+.frontier-dimension[data-near]:not(.is-uncovered) .frontier-dimension-cloth,
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth:focus-visible {
+  opacity: .76;
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-glitch {
+  opacity: 0;
+}
+.frontier-dimension[data-near]:not(.is-uncovered) .frontier-dimension-glitch,
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth:focus-visible .frontier-dimension-glitch {
+  opacity: .55;
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-xray {
+  opacity: 0;
+}
+.frontier-dimension[data-near]:not(.is-uncovered) .frontier-dimension-xray,
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth:focus-visible .frontier-dimension-xray {
+  opacity: .48;
+  filter: blur(2.5px);
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-peel { opacity: 0; }
+.frontier-dimension[data-near]:not(.is-uncovered) .frontier-dimension-peel { opacity: .7; }
+.frontier-dimension--cover .frontier-dimension-cloth { touch-action: none; }
+.frontier-dimension--cover .frontier-dimension-cloth::after {
+  content:"";
+  position:absolute;
+  inset:9px;
+  border-radius:50%;
+  background:conic-gradient(from 35deg,#68475495,transparent 30%,#c77b8d44 50%,transparent 80%);
+  pointer-events:none;
+}
+.frontier-dimension.is-uncovered .frontier-magnet-relic {
+  filter: drop-shadow(0 1px 2px #2b151e);
+}
+@media (pointer: coarse) {
+  /* Touch devices cannot hover: a quiet, non-animated seam is still discoverable. */
+  .frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth { opacity: .18; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth { transition: none; }
+  .frontier-dimension.is-uncovered .frontier-dimension-relic { animation: none; }
+}
+
+/* The second-tier hint appears underneath its poetic counterpart, never
+ * replacing the server-issued clue or exposing another unvisited location. */
+.frontier-direct-hint {
+  display: block;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #bd8f6570;
+  font: normal 12px/1.5 system-ui, sans-serif;
+  color: #e9cba5;
+}
+.frontier-dimension--cloth[data-near] .frontier-dimension-cloth::after,
+.frontier-dimension--cloth .frontier-dimension-cloth:focus-visible::after {
+  opacity: .58;
+}
+
+/* Last, authoritative stealth rules. Don't light the trail for players
+ * who have not physically approached the anomaly; don't display glyphs. */
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth {
+  opacity: 0;
+  filter: none;
+  box-shadow: none;
+  background: transparent;
+}
+.frontier-dimension:not(.is-uncovered)[data-near] .frontier-dimension-cloth {
+  opacity: .22;
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth:focus-visible {
+  opacity: .45;
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-glitch,
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-hold {
+  display: none;
+}
+.frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth::before {
+  opacity: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.frontier-dimension:not(.is-uncovered)[data-near] .frontier-dimension-xray {
+  opacity: .13;
+  filter: blur(4px);
+}
+@media (pointer: coarse) {
+  .frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth {
+    opacity: 0;
+  }
+  .frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth:active,
+  .frontier-dimension:not(.is-uncovered) .frontier-dimension-cloth:focus-visible {
+    opacity: .45;
+  }
+}
+
+.frontier-withdraw { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: var(--text-sm); }
+.frontier-withdraw > span { flex-basis: 100%; text-align: center; color: var(--text-secondary); }
+.frontier-withdraw button { padding: 8px 14px; border: 1px solid var(--text-tertiary); border-radius: var(--radius-btn); color: var(--text-primary); background: transparent; cursor: pointer; }
+.frontier-withdraw button:hover:not(:disabled) { background: var(--state-layer-hover); }
+.frontier-withdraw button:focus-visible { outline: 2px solid var(--frontier-gold); outline-offset: 2px; }
+.frontier-withdraw button:disabled { opacity: .5; cursor: not-allowed; }
+
+
+/* 1890 field collector's register. The relic popover shares the same aged
+   paper, stamped numbering and hand-inked accents as Claude's letter scene. */
+[data-header-menu-popover].frontier-map-popover {
+  width: min(370px, calc(100vw - 22px));
+  border: 2px solid var(--frontier-paper-border);
+  outline: 1px dashed var(--frontier-paper-line);
+  outline-offset: -8px;
+  background:
+    radial-gradient(ellipse at 55% 0%, var(--frontier-paper-light), transparent 78%),
+    linear-gradient(160deg, var(--frontier-paper-mid), var(--frontier-paper-dark));
+  color: var(--frontier-ink);
+  box-shadow: inset 0 0 36px color-mix(in srgb, var(--frontier-paper-edge) 35%, transparent),
+    0 18px 44px rgb(0 0 0 / .35);
+}
+.frontier-map-popover .frontier-map-scroll {
+  padding: 22px 20px 18px;
+  scrollbar-color: var(--frontier-paper-line) transparent;
+}
+.frontier-map-popover .frontier-map-heading {
+  padding: 0 0 12px;
+  border-bottom: 3px double var(--frontier-paper-line);
+  font: 800 17px Georgia, 'Times New Roman', serif;
+  letter-spacing: .045em;
+  color: var(--frontier-ink);
+}
+.frontier-map-popover .frontier-map-heading strong { font: inherit; }
+.frontier-map-popover .frontier-map-count {
+  border: 1px solid var(--frontier-paper-line);
+  border-radius: 3px;
+  background: var(--frontier-paper-light);
+  color: var(--frontier-ink);
+  font: 800 13px Georgia, serif;
+}
+.frontier-map-popover .frontier-body-map {
+  position: relative;
+  margin: 12px 0 16px;
+  height: 232px;
+  border: 1px dashed var(--frontier-paper-line);
+  border-radius: 50% / 10%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--frontier-paper-light) 70%, transparent), transparent 72%);
+}
+.frontier-map-popover .frontier-body-silhouette { height: 224px; width: 144px; }
+.frontier-map-popover .anatomy-body {
+  fill: color-mix(in srgb, var(--frontier-paper-border) 25%, transparent);
+  stroke: var(--frontier-ink-soft);
+}
+.frontier-map-popover .anatomy-line { stroke: var(--frontier-paper-line); opacity: .8; }
+.frontier-map-popover .anatomy-dot {
+  fill: var(--frontier-paper-light);
+  stroke: var(--frontier-ink-soft);
+}
+.frontier-map-popover .anatomy-dot[data-found] {
+  fill: var(--frontier-medal-gold, #d9a441);
+  stroke: var(--frontier-wax-dark);
+  filter: drop-shadow(0 0 3px var(--frontier-gold));
+}
+.frontier-map-popover .anatomy-dot[data-searching] { stroke: var(--frontier-wax); }
+.frontier-map-popover .frontier-part-grid { gap: 8px; }
+.frontier-map-popover .frontier-part-card {
+  min-height: 88px;
+  padding: 10px 5px 8px;
+  border: 1px solid var(--frontier-paper-line);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--frontier-paper-light) 45%, transparent);
+  color: var(--frontier-ink-soft);
+  font: 700 12px Georgia, serif;
+  box-shadow: inset 0 1px color-mix(in srgb, var(--frontier-paper-light) 60%, transparent);
+}
+.frontier-map-popover .frontier-part-card:hover {
+  background: color-mix(in srgb, var(--frontier-paper-light) 90%, transparent);
+  border-color: var(--frontier-wax);
+}
+.frontier-map-popover .frontier-part-card[data-found] {
+  border-color: var(--frontier-wax);
+  color: var(--frontier-ink);
+}
+.frontier-map-popover .frontier-part-card[data-searching] {
+  outline: 2px dashed var(--frontier-wax);
+  outline-offset: -5px;
+}
+.frontier-map-popover .frontier-part-card[data-selected] {
+  background: var(--frontier-paper-light);
+  box-shadow: inset 0 0 0 2px var(--frontier-wax);
+}
+.frontier-map-popover .frontier-part-card:focus-visible {
+  outline: 3px solid var(--frontier-wax);
+  outline-offset: 2px;
+}
+.frontier-map-popover .frontier-part-card:not([data-found]) svg {
+  filter: sepia(1) grayscale(.7) opacity(.55);
+}
+.frontier-map-popover .frontier-part-name { overflow-wrap: anywhere; }
+.frontier-map-popover .frontier-part-order {
+  top: 4px; right: 5px; padding: 1px 4px;
+  background: var(--frontier-wax);
+  color: var(--frontier-paper-light);
+  border-radius: 2px;
+  font: 700 10px Georgia, serif;
+}
+.frontier-map-popover .frontier-whisper {
+  border: 1px solid var(--frontier-paper-line);
+  border-left: 4px solid var(--frontier-wax);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--frontier-paper-light) 70%, transparent);
+  color: var(--frontier-ink);
+  font-family: Georgia, 'Times New Roman', serif;
+}
+.frontier-map-popover .frontier-whisper-arrow {
+  background: var(--frontier-paper-mid);
+  border: 1px solid var(--frontier-paper-line);
+  color: var(--frontier-ink);
+}
+.frontier-map-popover .frontier-whisper-arrow:focus-visible { outline-color: var(--frontier-wax); }
+.frontier-map-popover .frontier-whisper-stage { color: var(--frontier-ink-soft); }
+.frontier-map-popover .frontier-whisper-steps i { background: var(--frontier-paper-line); opacity: .55; }
+.frontier-map-popover .frontier-whisper-steps i[data-on] { background: var(--frontier-wax); opacity: 1; }
+.frontier-map-popover .frontier-whisper-steps i[data-current] { background: var(--frontier-ink); }
+.frontier-map-popover .frontier-map-caption {
+  color: var(--frontier-ink-soft);
+  font: italic 13px/1.5 Georgia, serif;
+}
+.frontier-map-popover .frontier-withdraw {
+  border-top: 1px dashed var(--frontier-paper-line);
+  color: var(--frontier-ink-soft);
+}
+.frontier-map-popover .frontier-withdraw button { color: var(--frontier-ink); }
+@media (max-width: 380px) {
+  .frontier-map-popover .frontier-map-scroll { padding-inline: 12px; }
+  .frontier-map-popover .frontier-part-grid { gap: 5px; }
+  .frontier-map-popover .frontier-part-card { min-height: 80px; padding-inline: 3px; }
+}
+
+
+/* The header popover is portalled outside the letter; define the artwork
+   palette HERE as well, otherwise the parchment variables resolve to nothing
+   and the default dark app surface shows through (regression on main). */
+[data-header-menu-popover].frontier-map-popover {
+  --frontier-paper-light: #f8edcf;
+  --frontier-paper-mid: #e3c997;
+  --frontier-paper-edge: #ac774e;
+  --frontier-paper-dark: #bc8d55;
+  --frontier-paper-border: #c89b62;
+  --frontier-paper-line: #866443;
+  --frontier-ink: #29170f;
+  --frontier-ink-soft: #51352a;
+  --frontier-wax: #9e4435;
+  --frontier-wax-dark: #692a27;
+  --frontier-gold: #f7e1b8;
+  --frontier-medal-gold: #d9a441;
+  --frontier-leather: #3e302a;
+  background: linear-gradient(155deg, var(--frontier-paper-light), var(--frontier-paper-mid) 55%, var(--frontier-paper-dark));
+  color: var(--frontier-ink);
+}
+.frontier-map-popover .frontier-body-map {
+  border-radius: 9px;
+  border: 2px double var(--frontier-paper-line);
+  background: repeating-linear-gradient(0deg, transparent 0 20px,
+    rgb(82 47 27 / .045) 20px 21px),
+    radial-gradient(ellipse, var(--frontier-paper-light), var(--frontier-paper-mid));
+}
+.frontier-map-popover .anatomy-plate { stroke: var(--frontier-ink-soft); }
+.frontier-map-popover .anatomy-body {
+  fill: url(#frontier-anatomy-ink);
+  stroke: var(--frontier-ink);
+  stroke-width: 1.8;
+}
+.frontier-map-popover .anatomy-guide { stroke: var(--frontier-paper-line); stroke-width: .55; stroke-dasharray: 2 7; opacity: .55; }
+.frontier-map-popover .anatomy-halo { stroke: var(--frontier-paper-line); stroke-width: .9; stroke-dasharray: 4 4; opacity: .7; }
+.frontier-map-popover .anatomy-neck, .frontier-map-popover .anatomy-skull { stroke: var(--frontier-ink-soft); stroke-width: 1.7; }
+.frontier-map-popover .anatomy-bone { stroke: var(--frontier-ink-soft); stroke-width: 2.15; opacity: .85; }
+.frontier-map-popover .anatomy-detail { stroke: var(--frontier-paper-line); stroke-width: 1; opacity: .95; }
+.frontier-map-popover .anatomy-heart { fill: rgb(158 68 53 / .15); stroke: var(--frontier-wax-dark); stroke-width: 1.3; }
+.frontier-map-popover .anatomy-dot { fill: var(--frontier-paper-light); stroke: var(--frontier-ink); stroke-width: 2; }
+.frontier-map-popover .anatomy-marker-ring { fill: none; stroke: var(--frontier-paper-line); stroke-width: .8; stroke-dasharray: 2 3; }
+.frontier-map-popover .anatomy-marker[data-found] .anatomy-dot { fill: var(--frontier-medal-gold); stroke: var(--frontier-wax-dark); }
+.frontier-map-popover .anatomy-marker[data-selected] .anatomy-marker-ring { stroke: var(--frontier-wax); stroke-width: 2; stroke-dasharray: none; }
+.frontier-map-popover .anatomy-marker[data-searching] .anatomy-marker-ring { animation: frontier-dot-pulse 1.8s ease-in-out infinite; }
+.frontier-map-popover .frontier-whisper {
+  margin: 14px 0 10px;
+  padding: 12px;
+  gap: 12px;
+  border: 1px solid var(--frontier-paper-line);
+  border-left: 4px solid var(--frontier-wax);
+  border-radius: 8px;
+  background: linear-gradient(150deg, var(--frontier-paper-light), color-mix(in srgb, var(--frontier-paper-mid) 70%, var(--frontier-paper-light)));
+  box-shadow: inset 0 0 16px rgb(123 74 40 / .12), 0 3px 9px rgb(72 37 20 / .12);
+}
+.frontier-map-popover .frontier-whisper-navigation {
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--frontier-paper-line);
+}
+.frontier-map-popover .frontier-whisper-message {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: rgb(255 251 231 / .5);
+  color: var(--frontier-ink);
+  font: italic 15px/1.55 Georgia, 'Times New Roman', serif;
+  overflow-wrap: anywhere;
+}
+.frontier-map-popover .frontier-map-caption {
+  padding: 12px 14px;
+  margin: 10px 0 12px;
+  border: 1px dashed var(--frontier-paper-line);
+  border-radius: 8px;
+  background: rgb(255 251 231 / .5);
+  color: var(--frontier-ink-soft);
+}
+.frontier-map-popover .frontier-withdraw {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0 0;
+  margin-top: 12px;
+}
+.frontier-map-popover .frontier-withdraw > button,
+.frontier-map-popover .frontier-withdraw button {
+  padding: 8px 12px;
+  border: 1px solid var(--frontier-paper-line);
+  border-radius: 8px;
+  background: var(--frontier-paper-light);
+  color: var(--frontier-ink);
+}
+.frontier-map-popover .frontier-part-card { min-height: 94px; }
+.frontier-map-popover .frontier-part-card[data-selected] { border-color: var(--frontier-wax); }
+@media (prefers-reduced-motion: reduce) {
+  .frontier-map-popover .anatomy-marker-ring { animation: none !important; }
+}
+
+
+/* Expedition parchment: all surfaces (including the scroll body) are printed
+   on the same sheet instead of a dark application card. */
+[data-header-menu-popover].frontier-map-popover {
+  border: 8px solid #895d39;
+  border-radius: 13px;
+  outline: 2px solid #dfbd87;
+  outline-offset: -12px;
+  background:
+    radial-gradient(ellipse 56% 28% at 10% 15%, rgb(109 67 30 / .11), transparent 95%),
+    radial-gradient(ellipse 49% 23% at 95% 80%, rgb(91 54 28 / .12), transparent 96%),
+    repeating-linear-gradient(4deg, rgb(83 50 25 / .025) 0 1px, transparent 1px 5px),
+    linear-gradient(130deg, #efdab0, #f9e9c7 38%, #dec092 82%, #b98658);
+  box-shadow: inset 0 0 24px rgb(91 53 25 / .29), 0 18px 40px rgb(0 0 0 / .46);
+}
+.frontier-map-popover .frontier-map-scroll {
+  background: transparent;
+  color: var(--frontier-ink);
+}
+.frontier-map-popover .frontier-body-map {
+  height: 270px;
+  margin: 14px 0;
+  border-radius: 12px;
+  border: 3px double var(--frontier-paper-line);
+  background:
+    radial-gradient(ellipse at center, rgb(255 247 217 / .8), transparent 80%),
+    repeating-linear-gradient(0deg, rgb(80 50 29 / .045) 0 1px, transparent 1px 22px),
+    #e3ca9b;
+  box-shadow: inset 0 0 23px rgb(100 63 31 / .18);
+}
+.frontier-map-popover .frontier-body-silhouette {
+  height: 258px;
+  width: 163px;
+  filter: drop-shadow(1px 1px 0 rgb(255 240 195 / .65));
+}
+.frontier-map-popover .anatomy-medallion {
+  fill: rgb(255 240 208 / .17);
+  stroke: #957045;
+  stroke-width: 1.4;
+  stroke-dasharray: 5 3;
+}
+.frontier-map-popover .anatomy-guide {
+  fill: none;
+  stroke: #9b7850;
+  stroke-width: .65;
+  stroke-dasharray: 2 6;
+  opacity: .6;
+}
+.frontier-map-popover .anatomy-ornament {
+  fill: #805534;
+  stroke: #f4d9ad;
+  stroke-width: 1.4;
+}
+.frontier-map-popover .anatomy-cranium,
+.frontier-map-popover .anatomy-bone-fill,
+.frontier-map-popover .anatomy-pelvis,
+.frontier-map-popover .anatomy-kneecap {
+  fill: url(#frontier-anatomy-bone);
+  stroke: #4d3324;
+  stroke-width: 2.1;
+}
+.frontier-map-popover .anatomy-socket { fill: #6d4a35; stroke: #4d3324; stroke-width: 1; }
+.frontier-map-popover .anatomy-spine,
+.frontier-map-popover .anatomy-limb {
+  fill: none;
+  stroke: #6b4c32;
+  stroke-width: 7;
+  opacity: .92;
+}
+.frontier-map-popover .anatomy-limb { stroke-width: 6; }
+.frontier-map-popover .anatomy-rib-pair {
+  fill: none;
+  stroke: #6d4d32;
+  stroke-width: 3.8;
+}
+.frontier-map-popover .anatomy-sternum {
+  fill: none;
+  stroke: #6d4d32;
+  stroke-width: 4;
+}
+.frontier-map-popover .anatomy-vertebra rect {
+  fill: #d9ba85;
+  stroke: #583e2d;
+  stroke-width: 1.3;
+}
+.frontier-map-popover .anatomy-vertebra path {
+  fill: none;
+  stroke: #69462e;
+  stroke-width: 1.5;
+}
+.frontier-map-popover .anatomy-etch,
+.frontier-map-popover .anatomy-fingers,
+.frontier-map-popover .anatomy-feet,
+.frontier-map-popover .anatomy-joint {
+  fill: none;
+  stroke: #4f3428;
+  stroke-width: 1.5;
+}
+.frontier-map-popover .anatomy-feet { stroke-width: 4; }
+.frontier-map-popover .anatomy-etch { stroke-width: 1.15; }
+.frontier-map-popover .frontier-part-card {
+  background: linear-gradient(155deg, #f6e7c4, #dfbd88);
+  border: 1px solid #a37b4b;
+  box-shadow: inset 0 0 0 1px rgb(255 250 222 / .75), 0 2px 4px rgb(80 47 25 / .14);
+}
+.frontier-map-popover .frontier-part-card[data-selected] {
+  background: #faebca;
+  box-shadow: inset 0 0 0 2px var(--frontier-wax), 0 3px 9px rgb(80 47 25 / .17);
+}
+.frontier-map-popover .frontier-map-heading {
+  color: #3f2416;
+  text-shadow: 0 1px #ffedcf;
+}
+.frontier-map-popover .frontier-map-caption {
+  background: linear-gradient(160deg, #f8e9c5, #e5c596);
+}
+@media (max-width: 380px) {
+  .frontier-map-popover .frontier-body-map { height: 240px; }
+  .frontier-map-popover .frontier-body-silhouette { height: 228px; width: 145px; }
+}
+
+
+/* Frontier field register — semantic surface tokens and complete interaction
+   states. This overrides the historical appended styles without changing
+   the underlying relic art or gameplay. All controls inherit these tokens. */
+[data-header-menu-popover].frontier-map-popover {
+  --register-sheet: #f0deb7;
+  --register-sheet-raised: #fff0ce;
+  --register-sheet-pressed: #d4ae79;
+  --register-ink: #342319;
+  --register-ink-muted: #604934;
+  --register-border: #90683f;
+  --register-border-soft: #b18b5c;
+  --register-highlight: #813e32;
+  --register-highlight-ink: #fff3db;
+  --register-found: #a06c2b;
+  --register-shadow: rgb(49 26 15 / .23);
+  color-scheme: light;
+  color: var(--register-ink);
+  border-color: var(--register-border);
+  background: radial-gradient(ellipse at 22% 0%, rgb(255 247 217 / .5), transparent 75%),
+    repeating-linear-gradient(4deg, rgb(83 50 25 / .025) 0 1px, transparent 1px 5px),
+    linear-gradient(150deg, var(--register-sheet-raised), var(--register-sheet) 66%, #d5b183);
+}
+[data-header-menu-popover].frontier-map-popover--dark {
+  --register-sheet: #30251f;
+  --register-sheet-raised: #49372c;
+  --register-sheet-pressed: #211a17;
+  --register-ink: #f2dfbd;
+  --register-ink-muted: #d2b894;
+  --register-border: #ab885c;
+  --register-border-soft: #75604c;
+  --register-highlight: #d7a46a;
+  --register-highlight-ink: #211710;
+  --register-found: #efc47e;
+  --register-shadow: rgb(0 0 0 / .43);
+  --frontier-paper-light: #49372c;
+  --frontier-paper-mid: #30251f;
+  --frontier-paper-dark: #241b18;
+  --frontier-paper-border: #ab885c;
+  --frontier-paper-line: #ab885c;
+  --frontier-ink: #f2dfbd;
+  --frontier-ink-soft: #d2b894;
+  --frontier-wax: #d7a46a;
+  --frontier-wax-dark: #f0c48d;
+  --frontier-gold: #f0c48d;
+  color-scheme: dark;
+  outline-color: var(--register-border-soft);
+  background: radial-gradient(ellipse at 20% 0%, rgb(195 137 79 / .12), transparent 70%),
+    repeating-linear-gradient(4deg, rgb(225 177 119 / .025) 0 1px, transparent 1px 5px),
+    linear-gradient(145deg, #49372c, #30251f 57%, #211a17);
+  box-shadow: inset 0 0 26px rgb(0 0 0 / .28), 0 18px 42px var(--register-shadow);
+}
+.frontier-map-popover .frontier-map-scroll {
+  color: var(--register-ink);
+  scrollbar-color: var(--register-border-soft) transparent;
+}
+.frontier-map-popover .frontier-map-heading {
+  color: var(--register-ink);
+  text-shadow: none;
+  border-bottom-color: var(--register-border);
+}
+.frontier-map-popover .frontier-map-count {
+  color: var(--register-ink);
+  border-color: var(--register-border);
+  background: var(--register-sheet-raised);
+}
+.frontier-map-popover .frontier-body-map {
+  border-color: var(--register-border);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--register-sheet-raised) 68%, transparent), transparent 86%),
+    repeating-linear-gradient(0deg, color-mix(in srgb, var(--register-border) 14%, transparent) 0 1px, transparent 1px 22px),
+    var(--register-sheet);
+  box-shadow: inset 0 0 23px var(--register-shadow);
+}
+.frontier-map-popover .anatomy-medallion,
+.frontier-map-popover .anatomy-guide { stroke: var(--register-border); }
+.frontier-map-popover .anatomy-ornament { fill: var(--register-found); stroke: var(--register-sheet-raised); }
+.frontier-map-popover .anatomy-cranium,
+.frontier-map-popover .anatomy-bone-fill,
+.frontier-map-popover .anatomy-pelvis,
+.frontier-map-popover .anatomy-kneecap {
+  fill: var(--register-sheet-raised);
+  stroke: var(--register-ink-muted);
+}
+.frontier-map-popover .anatomy-spine,
+.frontier-map-popover .anatomy-limb,
+.frontier-map-popover .anatomy-rib-pair,
+.frontier-map-popover .anatomy-sternum,
+.frontier-map-popover .anatomy-etch,
+.frontier-map-popover .anatomy-joint,
+.frontier-map-popover .anatomy-fingers,
+.frontier-map-popover .anatomy-feet,
+.frontier-map-popover .anatomy-vertebra path { stroke: var(--register-ink-muted); }
+.frontier-map-popover .anatomy-vertebra rect { fill: var(--register-sheet-raised); stroke: var(--register-ink-muted); }
+.frontier-map-popover .anatomy-socket { fill: var(--register-ink-muted); stroke: var(--register-ink); }
+.frontier-map-popover .anatomy-dot { fill: var(--register-sheet-raised); stroke: var(--register-ink); }
+.frontier-map-popover .anatomy-marker-ring { stroke: var(--register-border); }
+.frontier-map-popover .anatomy-marker[data-found] .anatomy-dot {
+  fill: var(--register-found);
+  stroke: var(--register-ink);
+}
+.frontier-map-popover .anatomy-marker[data-selected] .anatomy-marker-ring,
+.frontier-map-popover .anatomy-marker[data-searching] .anatomy-marker-ring {
+  stroke: var(--register-highlight);
+}
+.frontier-map-popover .frontier-part-card {
+  position: relative;
+  border-color: var(--register-border-soft);
+  background: linear-gradient(155deg, var(--register-sheet-raised), var(--register-sheet));
+  color: var(--register-ink);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--register-ink) 8%, transparent),
+    0 2px 4px var(--register-shadow);
+  transition: background 150ms ease, border-color 150ms ease,
+    box-shadow 150ms ease, transform 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.frontier-map-popover .frontier-part-card:not([data-found]) svg {
+  filter: grayscale(1) sepia(.45);
+  opacity: .68;
+}
+.frontier-map-popover .frontier-part-card[data-found] {
+  border-color: var(--register-found);
+  color: var(--register-ink);
+}
+.frontier-map-popover .frontier-part-card[data-found] svg { filter: none; opacity: 1; }
+.frontier-map-popover .frontier-part-card:is(:hover, :focus-visible):not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--register-highlight);
+  background: var(--register-sheet-raised);
+  box-shadow: 0 4px 12px var(--register-shadow);
+}
+.frontier-map-popover .frontier-part-card:active:not(:disabled) {
+  transform: translateY(0) scale(.975);
+  background: var(--register-sheet-pressed);
+  box-shadow: inset 0 2px 7px var(--register-shadow);
+}
+.frontier-map-popover .frontier-part-card[data-selected],
+.frontier-map-popover .frontier-part-card[data-selected]:hover {
+  border-color: var(--register-highlight);
+  background: var(--register-sheet-raised);
+  box-shadow: inset 0 0 0 2px var(--register-highlight), 0 3px 9px var(--register-shadow);
+}
+.frontier-map-popover .frontier-part-card[data-searching] {
+  outline: 2px dashed var(--register-highlight);
+  outline-offset: -5px;
+}
+.frontier-map-popover .frontier-part-card:focus-visible {
+  outline: 3px solid var(--register-highlight);
+  outline-offset: 3px;
+}
+.frontier-map-popover .frontier-part-card:disabled {
+  opacity: .55;
+  cursor: not-allowed;
+  transform: none;
+}
+.frontier-map-popover .frontier-part-order {
+  color: var(--register-highlight-ink);
+  background: var(--register-highlight);
+}
+.frontier-map-popover .frontier-whisper {
+  background: linear-gradient(150deg, var(--register-sheet-raised), var(--register-sheet));
+  border-color: var(--register-border);
+  border-left-color: var(--register-highlight);
+  color: var(--register-ink);
+  box-shadow: 0 3px 9px var(--register-shadow);
+}
+.frontier-map-popover .frontier-whisper:is([data-stage='clue2'], [data-stage='clue3'], [data-stage='clue4']) {
+  border-left-color: var(--register-highlight);
+  color: var(--register-ink);
+}
+.frontier-map-popover .frontier-whisper-navigation { border-bottom-color: var(--register-border-soft); }
+.frontier-map-popover .frontier-whisper-message {
+  background: color-mix(in srgb, var(--register-sheet-raised) 82%, transparent);
+  color: var(--register-ink);
+}
+.frontier-map-popover .frontier-whisper-stage { color: var(--register-ink-muted); }
+.frontier-map-popover .frontier-whisper-steps i { background: var(--register-border-soft); opacity: .65; }
+.frontier-map-popover .frontier-whisper-steps i[data-on] { background: var(--register-found); opacity: 1; }
+.frontier-map-popover .frontier-whisper-steps i[data-current] { background: var(--register-highlight); }
+.frontier-map-popover .frontier-whisper-arrow,
+.frontier-map-popover .frontier-withdraw button {
+  border: 1px solid var(--register-border-soft);
+  background: var(--register-sheet-raised);
+  color: var(--register-ink);
+  transition: background 150ms ease, border-color 150ms ease, transform 150ms ease;
+}
+.frontier-map-popover .frontier-whisper-arrow:is(:hover, :focus-visible):not(:disabled),
+.frontier-map-popover .frontier-withdraw button:is(:hover, :focus-visible):not(:disabled) {
+  border-color: var(--register-highlight);
+  background: var(--register-sheet-pressed);
+}
+.frontier-map-popover .frontier-whisper-arrow:active:not(:disabled),
+.frontier-map-popover .frontier-withdraw button:active:not(:disabled) {
+  transform: scale(.94);
+  background: var(--register-sheet-pressed);
+}
+.frontier-map-popover .frontier-whisper-arrow:focus-visible,
+.frontier-map-popover .frontier-withdraw button:focus-visible,
+.frontier-map-popover .frontier-seal-button:focus-visible {
+  outline: 3px solid var(--register-highlight);
+  outline-offset: 3px;
+}
+.frontier-map-popover .frontier-whisper-arrow:disabled,
+.frontier-map-popover .frontier-withdraw button:disabled {
+  opacity: .46;
+  cursor: not-allowed;
+  transform: none;
+}
+.frontier-map-popover .frontier-map-caption {
+  color: var(--register-ink-muted);
+  border-color: var(--register-border-soft);
+  background: linear-gradient(160deg, var(--register-sheet-raised), var(--register-sheet));
+}
+.frontier-map-popover .frontier-withdraw {
+  border-top-color: var(--register-border-soft);
+  color: var(--register-ink-muted);
+}
+/* The outer map is fixed parchment even in dark mode (see the surface below).
+   Keep its warning in parchment ink, independently of the dark button palette. */
+.frontier-map-popover .frontier-withdraw > span { color: var(--text-primary); }
+.frontier-map-popover .frontier-seal-button {
+  border-color: var(--register-border);
+  background: linear-gradient(150deg, var(--register-highlight), var(--register-border));
+  color: var(--register-highlight-ink);
+  transition: filter 150ms ease, transform 150ms ease;
+}
+.frontier-map-popover .frontier-seal-button:hover:not(:disabled) { filter: brightness(1.14); transform: translateY(-1px); }
+.frontier-map-popover .frontier-seal-button:active:not(:disabled) { filter: brightness(.88); transform: translateY(1px); }
+.frontier-map-popover .frontier-seal-button:disabled { opacity: .5; cursor: not-allowed; }
+@media (hover: none) {
+  .frontier-map-popover .frontier-part-card:hover:not(:focus-visible),
+  .frontier-map-popover .frontier-seal-button:hover:not(:focus-visible) { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .frontier-map-popover :is(.frontier-part-card, .frontier-whisper-arrow, .frontier-withdraw button, .frontier-seal-button) {
+    transition: none !important;
+  }
+  .frontier-map-popover .anatomy-marker-ring { animation: none !important; }
+}
+
+
+/* The relic register is a secondary header surface: regular popovers and
+   global tooltip overlays must remain above it, not get obscured by it. */
+[data-header-menu-popover].frontier-map-popover {
+  z-index: calc(var(--z-header-menu, 10010) - 1);
+}
+/* Actual SVG arrows avoid font-baseline drift between Firefox and Chromium.
+   Fixed square button and icon box keep both directions precisely centered. */
+.frontier-map-popover .frontier-whisper-navigation {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+}
+.frontier-map-popover .frontier-whisper-arrow {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  padding: 0;
+  line-height: 0;
+  border-radius: 10px;
+}
+.frontier-map-popover .frontier-whisper-arrow-icon {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  pointer-events: none;
+}
+.frontier-map-popover .frontier-whisper-steps {
+  justify-content: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  text-align: center;
+}
+.frontier-map-popover .frontier-whisper-stage {
+  line-height: 1.3;
+}
+@media (max-width: 380px) {
+  .frontier-map-popover .frontier-whisper-navigation {
+    grid-template-columns: 32px minmax(0, 1fr) 32px;
+    gap: 5px;
+  }
+  .frontier-map-popover .frontier-whisper-arrow {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+  }
+}
+
+/* A fixed, opaque parchment survives every theme, glass and lite mode.
+   Keep the map, result and retired notice in the same in-world palette. */
+html body :is(.frontier-gazette,[data-header-menu-popover].frontier-map-popover,.frontier-retired) {
+  color-scheme: light;
+  --text-primary: #29170f;
+  --text-secondary: #51352a;
+  --text-tertiary: #735039;
+  --md-sys-color-on-surface: #29170f;
+  --md-sys-color-on-surface-variant: #51352a;
+  --state-layer-hover: rgb(81 53 42 / .08);
+  --state-layer-pressed: rgb(81 53 42 / .14);
+  color: #29170f !important;
+  background: radial-gradient(ellipse at 30% 20%, #f8edcf, #e3c997 78%, #d0a66f) #f8edcf !important;
+  border-color: #866443;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html body .frontier-gazette h2 {
+  color: #51352a;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+html body :is(.frontier-gazette,.frontier-retired) button {
+  background: #f8edcf;
+  color: #29170f;
+  border-color: #866443;
+}
+html body :is(.frontier-gazette,.frontier-retired) button:hover { background: #ecd5a7; }
+html body :is(.frontier-gazette,.frontier-retired) button:focus-visible { outline: 2px solid #692a27; outline-offset: 3px; }
+html body .frontier-retired > strong { text-shadow: 2px 2px 0 #e3c997; }
