@@ -3,9 +3,8 @@ import ru from './locales/ru.json' with { type: 'json' };
 import uk from './locales/uk.json' with { type: 'json' };
 import be from './locales/be.json' with { type: 'json' };
 
-/** Author configuration. SDK 0.9 activities.define accepts this object.
- * Until that SDK is published, the build resolves it using SDK 0.8's existing
- * manifest validation. The reviewed wire manifest contains no executable JS. */
+/** Author configuration compiled exclusively by SDK activities.define().
+ * The reviewed wire manifest contains no executable JS. */
 export default {
   id: 'frontier-race-example',
   locales: { en, ru, uk, be },

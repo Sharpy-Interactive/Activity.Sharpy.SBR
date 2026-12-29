@@ -61,7 +61,7 @@ test('production medal thresholds unchanged and exact medal collectibles do not 
  assert.deepEqual(frontierCompletionKeys('legacy'),['frontier_completed']);
 });
 
-test('SDK 0.8 rule catalog validates exact five JSON definitions and reuses actual TypeScript condition map', () => {
+test('SDK rule catalog validates exact five JSON definitions and reuses actual TypeScript condition map', () => {
  const catalog=achievements.createRuleCatalog(FRONTIER_ACHIEVEMENT_DEFINITIONS,FRONTIER_ACHIEVEMENT_RULES);
  assert.deepEqual(catalog.listDefinitions(),FRONTIER_ACHIEVEMENT_DEFINITIONS);
  for(const state of [{completed:false,tier:null}, ...['none','bronze','silver','gold'].map(tier=>({completed:true,tier}))]){

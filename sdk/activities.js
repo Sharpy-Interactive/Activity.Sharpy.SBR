@@ -1,8 +1,9 @@
 import { ACTIVITY_SCOPES, SENSITIVE_ACTIVITY_SCOPES, effectiveActivityScopes, parseActivityScopes, parseActivityScopeJustifications } from './activity-scopes.js';
 import { ACTIVITY_ACHIEVEMENT_LIMIT, defineActivityAchievement } from './achievements.js';
 import { parseRuntimeNetwork } from './panel-wire.js';
-import { SDK_VERSION, exact, isSlug, localeText, record, utcTime } from './core.js';
+import { SDK_VERSION, exact, isSlug, localeText, record, utcTime, LOCALES } from './core.js';
 const ACTIVITY_MANIFEST_PATH = 'sharpy.activity.json';
+export const ACTIVITY_ENTRYPOINT = 'dist/worker/activity.js';
 export { ACTIVITY_ACHIEVEMENT_LIMIT } from './achievements.js';
 export function parseActivityAchievements(input) {
     if (!Array.isArray(input) || input.length < 1 || input.length > ACTIVITY_ACHIEVEMENT_LIMIT)
@@ -152,58 +153,94 @@ export class Activity {
         };
     }
 }
-/** Fluent local manifest builder. All inputs are validated by Activity at build(). */
-export class ActivityBuilder {
-    #manifest;
-    constructor(id) {
-        this.#manifest = {
-            schemaVersion: 2, sdkVersion: SDK_VERSION, id, views: ['overview'],
-            scopes: ['activity:launch:account'], availability: { kind: 'permanent' },
-        };
+function dateOnWire(input) {
+    // Reject lookalikes, proxies, subclasses and overridden instance methods.
+    if (!(input instanceof Date) || Object.getPrototypeOf(input) !== Date.prototype || Reflect.ownKeys(input).length) {
+        throw new TypeError('invalid_activity_date');
     }
-    setName(name) { this.#manifest.name = { ...name }; return this; }
-    setDescription(description) { this.#manifest.description = { ...description }; return this; }
-    setEntrypoint(entrypoint) { this.#manifest.entrypoint = entrypoint; return this; }
-    setViews(views) { this.#manifest.views = [...views]; return this; }
-    setImmersiveViews(views) { this.#manifest.immersiveViews = [...views]; return this; }
-    setNetwork(network) {
-        const parsed = parseRuntimeNetwork(network);
-        if (!parsed)
-            throw new Error('invalid_activity_network');
-        this.#manifest.network = parsed;
-        return this;
+    const time = Date.prototype.getTime.call(input);
+    if (!Number.isFinite(time))
+        throw new TypeError('invalid_activity_date');
+    const iso = Date.prototype.toISOString.call(new Date(time));
+    // Existing manifest schema accepts 4-digit years, not extended ISO years.
+    if (!utcTime(iso))
+        throw new RangeError('invalid_activity_date');
+    return iso;
+}
+/** Pure local compilation of four explicitly imported resource files. No
+ * filesystem access, dynamic imports, network, code execution or new scopes. */
+export function defineActivity(definition) {
+    const input = record(definition);
+    if (!input || !exact(input, ['id', 'locales', 'views', 'scopes', 'availability'], ['immersiveViews', 'scopeJustifications', 'network', 'achievements']))
+        throw new TypeError('invalid_activity_definition');
+    const availability = record(input['availability']);
+    if (!availability)
+        throw new TypeError('invalid_activity_date');
+    let wireAvailability;
+    if (availability['kind'] === 'permanent' && exact(availability, ['kind']))
+        wireAvailability = { kind: 'permanent' };
+    else if (availability['kind'] === 'seasonal' && exact(availability, ['kind', 'startsAt', 'endsAt'])) {
+        wireAvailability = { kind: 'seasonal', startsAt: dateOnWire(availability['startsAt']), endsAt: dateOnWire(availability['endsAt']) };
     }
-    clearNetwork() { delete this.#manifest.network; return this; }
-    setScopes(scopes) {
-        const parsed = parseActivityScopes(scopes);
-        if (!parsed)
-            throw new Error('invalid_activity_scopes');
-        this.#manifest.scopes = parsed;
-        return this;
+    else
+        throw new TypeError('invalid_activity_date');
+    const resourceMap = record(input['locales']);
+    if (!resourceMap || !exact(resourceMap, LOCALES))
+        throw new TypeError('invalid_activity_locales');
+    const declared = Object.hasOwn(input, 'achievements');
+    const configs = input['achievements'];
+    const achievementConfigs = [];
+    if (declared) {
+        if (!Array.isArray(configs) || configs.length < 1 || configs.length > ACTIVITY_ACHIEVEMENT_LIMIT ||
+            Object.getPrototypeOf(configs) !== Array.prototype || Reflect.ownKeys(configs).length !== configs.length + 1) {
+            throw new TypeError('invalid_activity_achievements');
+        }
+        for (let index = 0; index < configs.length; index++) {
+            const descriptor = Object.getOwnPropertyDescriptor(configs, String(index));
+            const config = descriptor && descriptor.enumerable && 'value' in descriptor ? record(descriptor.value) : null;
+            if (!config || !exact(config, ['id', 'progress'], ['icon', 'hidden']) || !isSlug(config['id']) ||
+                achievementConfigs.some(value => value['id'] === config['id']))
+                throw new TypeError('invalid_activity_achievements');
+            achievementConfigs.push(config);
+        }
     }
-    setScopeJustifications(justifications) {
-        // At build(), validate the complete set jointly with scopes.
-        const value = record(justifications);
-        if (!value)
-            throw new Error('invalid_activity_scope_justifications');
-        this.#manifest.scopeJustifications = { ...justifications };
-        return this;
+    const ids = achievementConfigs.map(config => config['id']);
+    const names = {}, descriptions = {};
+    const achievementNames = new Map(ids.map(id => [id, {}]));
+    const achievementDescriptions = new Map(ids.map(id => [id, {}]));
+    for (const locale of LOCALES) {
+        const resource = record(resourceMap[locale]);
+        if (!resource || !exact(resource, ['locale', 'name', 'description'], declared ? ['achievements'] : []) || resource['locale'] !== locale ||
+            typeof resource['name'] !== 'string' || typeof resource['description'] !== 'string') {
+            throw new TypeError('invalid_activity_locales');
+        }
+        names[locale] = resource['name'];
+        descriptions[locale] = resource['description'];
+        if (declared) {
+            const translations = record(resource['achievements']);
+            if (!translations || !exact(translations, ids))
+                throw new TypeError('invalid_activity_achievement_locales');
+            for (const id of ids) {
+                const value = record(translations[id]);
+                if (!value || !exact(value, ['title', 'description']) ||
+                    typeof value['title'] !== 'string' || typeof value['description'] !== 'string') {
+                    throw new TypeError('invalid_activity_achievement_locales');
+                }
+                achievementNames.get(id)[locale] = value['title'];
+                achievementDescriptions.get(id)[locale] = value['description'];
+            }
+        }
     }
-    setAchievements(definitions) {
-        const parsed = parseActivityAchievements(definitions);
-        if (!parsed)
-            throw new Error('invalid_activity_achievements');
-        this.#manifest.achievements = parsed;
-        return this;
-    }
-    clearAchievements() { delete this.#manifest.achievements; return this; }
-    clearScopeJustifications() { delete this.#manifest.scopeJustifications; return this; }
-    setPermanent() { this.#manifest.availability = { kind: 'permanent' }; return this; }
-    setSeasonal(startsAt, endsAt) {
-        this.#manifest.availability = { kind: 'seasonal', startsAt, endsAt };
-        return this;
-    }
-    build() { return new Activity(this.#manifest); }
+    // Existing wire parser remains authoritative for scope justifications,
+    // network policy, locale limits, achievement icons/targets and time ordering.
+    const { locales: _locales, availability: _availability, achievements: _achievements, ...metadata } = input;
+    return new Activity({
+        ...metadata, schemaVersion: 2, sdkVersion: SDK_VERSION, entrypoint: ACTIVITY_ENTRYPOINT, availability: wireAvailability,
+        name: names, description: descriptions,
+        ...(declared ? { achievements: achievementConfigs.map(config => ({
+                ...config, title: achievementNames.get(config['id']), description: achievementDescriptions.get(config['id']),
+            })) } : {}),
+    });
 }
 /** Google Apps-style service object, metadata only, not host privileges. */
 export class ActivitiesService {
@@ -223,7 +260,7 @@ export class ActivitiesService {
     }
     /** The trusted host must ensure this is an already-reviewed immutable v1 record. */
     readReviewedLegacyManifest = readReviewedLegacyManifest;
-    newActivity(id) { return new ActivityBuilder(id); }
+    define = defineActivity;
 }
 export default Object.freeze(new ActivitiesService());
 export { ACTIVITY_SCOPES, ACTIVITY_LAUNCH_SCOPES, ACHIEVEMENT_SCOPES, SENSITIVE_ACTIVITY_SCOPES, effectiveActivityScopes, parseActivityScopes, parseActivityScopeJustifications } from './activity-scopes.js';

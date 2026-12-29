@@ -58,11 +58,11 @@ console.log(activity.getViews(), activity.getAvailability());
 console.log(activity.isAvailable(false));
 ```
 
-`activities.newActivity(id)` returns a fluent builder (`setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setScopes`, `setPermanent` or `setSeasonal`, `build`). `openManifest()` validates existing JSON without launching its entrypoint. `tryOpenManifest()` returns null on invalid metadata. `toJSON()` returns a copy.
+`activities.define(config)` compiles the object exported by `activity.config.mjs`, which imports the four locale files explicitly and uses the fixed SDK worker entrypoint. The obsolete fluent builder is no longer available. `openManifest()` validates existing JSON without launching its entrypoint. `tryOpenManifest()` returns null on invalid metadata. `toJSON()` returns a copy.
 
-### Achievements and network declarations (SDK 0.8.0)
+### Achievements and network declarations (SDK 0.9.0)
 
-This example pins the publicly available `@sharpichka/sdk@0.8.0`. Its local preview demonstrates these APIs without connecting to the production runtime. Consult the lockfile for the exact installed version.
+This example pins the publicly available `@sharpichka/sdk@0.9.0`. Its local preview demonstrates these APIs without connecting to the production runtime. Consult the lockfile for the exact installed version.
 
 ```ts
 import achievements from '@sharpichka/sdk/achievements';
@@ -81,7 +81,7 @@ console.log(await reader.getProgress('frontier-race')); // 0
 console.log(await reader.isUnlocked('frontier-race')); // true: finished without a medal
 ```
 
-Edit achievement IDs and counter targets in `activity.config.mjs`, and the activity/achievement text in the four locale files `locales/{en,ru,uk,be}.json`. Each locale is declared and must include exactly the catalog IDs with title and description. `npm run metadata` generates both the runtime catalog `src/frontier-achievements.json` and the review manifest; `npm run metadata:check` rejects drift. The author config uses the SDK 0.9 shape, with Date objects for seasonal availability and a fixed generated entrypoint; this version still uses published SDK 0.8 to validate the wire format. The TypeScript rule files contain the actual native conditions: finish without a medal unlocks at rank 0; ranks 1–3 represent bronze/silver/gold; separate medal achievements are exact, and relics are items. The host-only evaluator operates on verified completion evidence and never writes or grants. The demo projects local history only.
+Edit achievement IDs and counter targets in `activity.config.mjs`, and the activity/achievement text in the four locale files `locales/{en,ru,uk,be}.json`. Each locale is declared and must include exactly the catalog IDs with title and description. `npm run metadata` generates both the runtime catalog `src/frontier-achievements.json` and the review manifest; `npm run metadata:check` rejects drift. The SDK compiles the author config directly via `activities.define(config)`, with Date objects for seasonal availability and a fixed generated entrypoint. The TypeScript rule files contain the actual native conditions: finish without a medal unlocks at rank 0; ranks 1–3 represent bronze/silver/gold; separate medal achievements are exact, and relics are items. The host-only evaluator operates on verified completion evidence and never writes or grants. The demo projects local history only.
 
 The same JSON definitions and TypeScript rule functions also form the SDK's
 validated rule catalog:
@@ -107,7 +107,7 @@ authority; the public isolated example remains local-only.
 
 The read adapter is not an issuer. `connectHost()` is for trusted adapters; mutations need the host's independent authorization, operation IDs and idempotent persistence. Reaching a local threshold does not automatically award any platform achievement.
 
-Activity SDK 0.8 declares optional `network` matching Panels: `images`, `media`, and `http` entries with exact `url` and allowed `methods` (`GET`, `POST`). The default is no network. Use `builder.setNetwork({images: [], media: [], http: []})`; `activity.getNetwork()` returns a defensive copy. Example manifest fragment:
+Activity SDK 0.9 declares optional `network` matching Panels: `images`, `media`, and `http` entries with exact `url` and allowed `methods` (`GET`, `POST`). The default is no network. Use the author config field `network: {images: [], media: [], http: []}`; `activity.getNetwork()` returns a defensive copy. Example manifest fragment:
 
 ```json
 {"network":{"images":[],"media":[],"http":[]}}
@@ -115,7 +115,7 @@ Activity SDK 0.8 declares optional `network` matching Panels: `images`, `media`,
 
 A compatible host must separately validate and review exact HTTPS URLs and method categories. The declaration itself never authorizes fetch, scripts, media, or access to user data. The public activity runtime remains disabled; the optional admin Worker preview admits only empty network declarations.
 
-## Worker contract (SDK 0.8)
+## Worker contract (SDK 0.9)
 
 The runtime marker is in `sharpy.activity.package.json`, not the v2 activity manifest. Build a single classic Worker and review its exact bundle. The host passes only the activity ID and declared view; render a bounded tree, receive button presses, and never rely on client state for platform rewards.
 

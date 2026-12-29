@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
+import activities from '@sharpichka/sdk/activities';
 import config from '../activity.config.mjs';
 import { generateMetadata, serializeMetadata, syncMetadata } from '../scripts/metadata.mjs';
 
@@ -11,6 +12,7 @@ test('authors maintain only one locale resource per language and stable config I
   const old = JSON.parse(await read('src/frontier-achievements.json'));
   assert.deepEqual(definitions, old);
   assert.deepEqual(manifest, JSON.parse(await read('sharpy.activity.json')));
+  assert.deepEqual(manifest, activities.define(config).toJSON());
   assert.deepEqual(definitions.map(({id,progress}) => [id, progress.kind, progress.target]), [
     ['frontier-race','counter',3], ['frontier-completed','counter',1], ['frontier-bronze','counter',1],
     ['frontier-silver','counter',1], ['frontier-gold','counter',1],
@@ -34,7 +36,6 @@ test('missing locale or reused/misassigned locale, missing/unknown IDs, malforme
     draft=>delete draft.locales.uk.achievements['frontier-race'],
     draft=>{draft.locales.ru.achievements.unknown={title:'Unknown',description:'Unknown'};},
     draft=>{draft.locales.en.achievements['frontier-gold'].title='';},
-    draft=>{draft.locales.ru.name='  Leading whitespace';},
     draft=>{draft.locales.uk.description='a'.repeat(1001);},
     draft=>{draft.achievements[0].title='inline translation forbidden';},
     draft=>{draft.entrypoint='unreviewed.js';},
@@ -52,10 +53,13 @@ test('deterministic regeneration changes only intended translation fields and us
   assert.deepEqual(serializeMetadata(draft),modified);
   assert.equal(generateMetadata(draft).definitions[0].title.uk,'Тест перегонів');
   assert.equal(generateMetadata(draft).definitions[0].title.ru,config.locales.ru.achievements['frontier-race'].title);
+  draft.locales.ru.name='  Нормализованное название  ';
+  assert.equal(generateMetadata(draft).manifest.name.ru,activities.define(draft).getName('ru'));
+  assert.equal(generateMetadata(draft).manifest.name.ru,'Нормализованное название');
   draft.availability={kind:'seasonal',startsAt:new Date('2027-01-01T00:00:00Z'),endsAt:new Date('2027-01-08T00:00:00Z')};
   assert.deepEqual(generateMetadata(draft).manifest.availability,{kind:'seasonal',startsAt:'2027-01-01T00:00:00.000Z',endsAt:'2027-01-08T00:00:00.000Z'});
   draft.availability.startsAt='2027-01-01T00:00:00Z';
-  assert.throws(()=>generateMetadata(draft),/invalid_activity_availability/);
+  assert.throws(()=>generateMetadata(draft),/invalid_activity_date/);
 });
 
 test('metadata --check rejects a hand-edited artifact without silently rewriting it', async () => {

@@ -17,7 +17,7 @@
     "metadata:check": "node scripts/metadata.mjs --check"
   },
   "dependencies": {
-    "@sharpichka/sdk": "0.8.0"
+    "@sharpichka/sdk": "0.9.0"
   },
   "devDependencies": {
     "@types/react": "19.3.0",
