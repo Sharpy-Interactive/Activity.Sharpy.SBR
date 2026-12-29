@@ -38,7 +38,7 @@ test('wallpaper controller uses caller-owned media resolver and default sources'
 });
 test('actual native UI graph builds as browser modules without platform/server dependencies or media',async()=>{
  const root=fileURLToPath(new URL('../',import.meta.url));
- const entries=['frontier-relic-art.tsx','frontier-dimension-cloth.tsx','frontier-concealments.tsx','frontier-signature-pad.tsx','use-corpse-magnet.ts','frontier-letter-gestures.ts','frontier-wallpaper.ts','cinematic-timeline.ts','frontier-letter-scene.tsx','frontier-letter-check.tsx','frontier-race-results.tsx','frontier-cinematic.tsx','frontier-anomaly.tsx','frontier-theme-card.tsx','secret-backdrop.tsx','frontier-header-map.tsx'];
+ const entries=['frontier-relic-art.tsx','frontier-dimension-cloth.tsx','frontier-concealments.tsx','frontier-signature-pad.tsx','use-corpse-magnet.ts','frontier-letter-gestures.ts','frontier-wallpaper.ts','cinematic-timeline.ts','frontier-letter-scene.tsx','frontier-letter-check.tsx','frontier-race-results.tsx','frontier-cinematic.tsx','frontier-anomaly.tsx','frontier-theme-card.tsx','secret-backdrop.tsx','frontier-header-map.tsx','frontier-active-layer.tsx','frontier-letter-modal.tsx','frontier-quest-layer.tsx','frontier-invitation.tsx','frontier-activity.tsx'];
  const result=await build({absWorkingDir:root,entryPoints:entries.map(x=>'src/native/browser/ui/'+x),outdir:'fixture-out',bundle:true,write:false,platform:'browser',format:'esm',metafile:true,external:['react','react/jsx-runtime']});
  assert.ok(Object.keys(result.metafile.inputs).every(path=>path.startsWith('src/native/browser/') || path === 'src/race-time.ts' || path === 'src/race-rules.ts' || path === 'src/discovery-physics.ts'));
  const output=result.outputFiles.map(f=>f.text).join('\n');

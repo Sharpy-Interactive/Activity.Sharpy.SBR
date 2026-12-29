@@ -30,3 +30,22 @@ positioning overrides; the relic and signature components import their own CSS.
 The native code is distinct from the sandboxed worker demo and is not included
 in the worker artifact. No artwork files, fonts, sound recordings or other
 third-party media have been copied to this repository.
+
+## Native lifecycle ports
+
+The real `FrontierActivity`, invitation, letter modal, quest layer, discovery
+overlay and header-map composition are now part of this source. They accept
+typed bindings in `src/native/browser/ui/frontier-host.ts`. Native hosts retain
+session transport, semantic anchor lookup and observers, portals, localized
+strings, theme operations, and authenticated account reads. The game specifies
+which registered anchor ID it needs; the host resolves it, rather than allowing
+the game to pass an arbitrary selector. The letter checks the account before and
+after signing, and collection remains subject to server-verified run IDs and
+reveal tokens. The browser worker package does not import these native modules.
+
+These ports are **trusted native presentation** compatibility, not the public
+worker privileges. Imported activities must use the isolated SDK worker bridge;
+they cannot access the main document, current session identity, or raw native
+transport. The worker preview remains a separately bundled example. The
+existing native host adapter preserves legacy SBR progress and presentation
+while the generic imported runtime continues to evolve.

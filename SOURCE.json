@@ -1,88 +1,53 @@
 {
   "service": "activity-sbr",
-  "coreRevision": "7aee3f7b1bb454396a74ac33da1e1b5444b99ee9",
+  "coreRevision": "8d4f93da69dd49e0a2e5b86505dbfbaaf8851ff5",
   "files": {
-    "src/discovery-physics.ts":
-      "d3b2be56feb28f902cb70511bc98162be0be1ddfffdd1897bd4b1961e42a8491",
-    "src/frontier-achievements.json":
-      "37f9ee0c5200e579b81a623d3ec27b49e783774bbc14b77851d7f0e17f069bfa",
-    "src/frontier-achievements.ts":
-      "4c77bd4b04984a6db59e99e977449c9a1ffc2a05ea3e37c18c22839ca5e0292b",
-    "src/native/browser/frontier-session.ts":
-      "51fb72654bce4eba4cf609e7b7dc2fe369f2f9cee01fdef990325bb2a55c7c66",
-    "src/native/browser/frontier-slots.ts":
-      "5b5790213eb139d387d3ac446f3adb5497bbd370f888254416e1f656715b96e8",
-    "src/native/browser/ui/cinematic-timeline.ts":
-      "16574e171e69bbdd67914f32866f17cd7876d24bf9ee7e2474d38db7d9c66c49",
-    "src/native/browser/ui/frontier-anomaly.css":
-      "afe25bf5652d9c5d1d5d8c945dcbd3c840815326150ed514f1a5cbfb2e36c988",
-    "src/native/browser/ui/frontier-anomaly.tsx":
-      "67ad449e3f85bc5864c5b2ff615880d1b44514930ca8c6e5e877210cab169238",
-    "src/native/browser/ui/frontier-cinematic.css":
-      "6ed2ffea86030fa84424aa47276c472c6795e87fbdb34b1a3168263a5128294a",
-    "src/native/browser/ui/frontier-cinematic.tsx":
-      "de98fb1bb6d7c9bbb7bc3b656b4ce537f7e87156630b29a38b379f379f01e8fd",
-    "src/native/browser/ui/frontier-concealments.css":
-      "16cabe965f8113a1fea3446b9db503ec8694c459d1b98d7004e9b13bd7db8844",
-    "src/native/browser/ui/frontier-concealments.tsx":
-      "d5faf64bfcf478cd6e29dffc9f6d0e0f32fa8d214e55221cff58d989924f6128",
-    "src/native/browser/ui/frontier-dimension-cloth.tsx":
-      "0a2af4c8edbb94c96b920702eab12db7fad2b75bd4a28eda74b6eb4624b57451",
-    "src/native/browser/ui/frontier-header-map.tsx":
-      "37e6a76c722d25b552e7a980e2859fb1f6937151f0638977978da8917bf9e56c",
-    "src/native/browser/ui/frontier-letter-check.tsx":
-      "e9660e13a06ad95662b4fd477a7495136e458c6eb609769ec2511ef397c218f1",
-    "src/native/browser/ui/frontier-letter-gestures.ts":
-      "fb7f69781ae76a4e5ab028bcb909578fef7d3fed851a32554b5f927c53771bb9",
-    "src/native/browser/ui/frontier-letter-scene.tsx":
-      "7202d026a512ae19350df83f5ebb07efcb63e6600f252b18ebb25822f949ad26",
-    "src/native/browser/ui/frontier-letter.css":
-      "852966e98bd9b32f4f4f1e0657b4b0669d792b3b405eeca0c32a1d3f18219c35",
-    "src/native/browser/ui/frontier-mini-signature.tsx":
-      "c46aa3cce9e929d9574479cf358ffd835e59afbb0ddb05f3d498a1bbc10e09e3",
-    "src/native/browser/ui/frontier-quest.css":
-      "5d965feae2639ab476ad27652e8e3c25caa20224e634177180bf19bff3f56e3a",
-    "src/native/browser/ui/frontier-race-results.tsx":
-      "1e6626ced6d95d89ffd484088e066f58608814f0ccd33ff322fe1a5b9d3fd85d",
-    "src/native/browser/ui/frontier-relic-art.css":
-      "eb706c993e8944c4843bdae11807f4112da578f5e9af90c12c57a60f5c5ec465",
-    "src/native/browser/ui/frontier-relic-art.tsx":
-      "eb3b6a3f1ca4cd7c5598b2c5196b2681a8dbaee7daa48ef782fcc21f56bcc52b",
-    "src/native/browser/ui/frontier-results.css":
-      "736051e465ee841faa9e2f4e743b2748c05052f0d348f2f882e7d34ada0aac4c",
-    "src/native/browser/ui/frontier-signature-geometry.ts":
-      "ba082b98310d9490d6626e15ef3148af22e85795b5ff9399c6b99cace690fe7c",
-    "src/native/browser/ui/frontier-signature-pad.css":
-      "83e181f72dfe8e82e55bf69bba6fcbce2fc208fb39794f3ede41d6eedeed42d2",
-    "src/native/browser/ui/frontier-signature-pad.tsx":
-      "54750b14a852fb0c03d348e6f3f48bf18ea918f1ce27e8e921f10a0bc11f4feb",
-    "src/native/browser/ui/frontier-theme-card.tsx":
-      "73205f6eb59f636a43ef18e0b07c9f3844f6511aa775e6ab2b7408c15777f859",
-    "src/native/browser/ui/frontier-theme.css":
-      "589a0a06f08a6750361d4ed5a8d2d079f4a2f703ad76b630dae474ba2cc365df",
-    "src/native/browser/ui/frontier-types.ts":
-      "81f2d499aa5031c16c97caba70ad20c36885969c6bf0c0979faac58d68b738e3",
-    "src/native/browser/ui/frontier-wallpaper.ts":
-      "ba4b7dfcb719e493fed12d5532b3fbc20b456ffcc555b296d8bcf762acccd577",
-    "src/native/browser/ui/secret-backdrop.css":
-      "ebb29b069abfa5fa9e646f7a6a6fc8af7c72f742aff8dce4711ebabacdd37a63",
-    "src/native/browser/ui/secret-backdrop.tsx":
-      "4f5c984ab16ec6096d020f54a4a841d7736ab7d0a69cd6aadb267b643c268916",
-    "src/native/browser/ui/use-corpse-magnet.ts":
-      "522bee14a214a99e0b131be72d6ee97f6ed7f5a810a95752cba9f741b8e0d3d4",
-    "src/native/server/frontier-achievement-declaration.ts":
-      "aa56f841a1197e1b151e7f08aa0ee0dafaea9534dcc58d0ecca4e2a656abf569",
-    "src/native/server/frontier-collectible-rules.ts":
-      "4535b64b65ff9a7ef08abb3e0520110513937f03e89764ca7f67d0cb3c323348",
-    "src/native/server/frontier-race-audit.ts":
-      "1cf03f30938a4a407e04175f5e791049ec9fb246939addf33eb6c465da7df5a0",
-    "src/native/server/frontier-rules.ts":
-      "1e5abb478140d1415433d4bc713f88af029fd55d3d42e7d6ce97d58047763df5",
-    "src/race-rules.ts":
-      "e41cef0bd801dfce27082af3f294c157a2af5c608746c81ac7aa3efcf5b59d4f",
-    "src/race-time.ts":
-      "51c04b2bb199fe758c855d5c5867f5051e36a4526c0aeefb2c57de758b24d760",
-    "src/race.ts":
-      "9fa3c5a8f3d52e24d8e9b3a9547a64d365999b1758a9455f0a168f748d014b97"
+    "src/discovery-physics.ts": "d3b2be56feb28f902cb70511bc98162be0be1ddfffdd1897bd4b1961e42a8491",
+    "src/frontier-achievements.json": "37f9ee0c5200e579b81a623d3ec27b49e783774bbc14b77851d7f0e17f069bfa",
+    "src/frontier-achievements.ts": "4c77bd4b04984a6db59e99e977449c9a1ffc2a05ea3e37c18c22839ca5e0292b",
+    "src/native/browser/frontier-session.ts": "51fb72654bce4eba4cf609e7b7dc2fe369f2f9cee01fdef990325bb2a55c7c66",
+    "src/native/browser/frontier-slots.ts": "5b5790213eb139d387d3ac446f3adb5497bbd370f888254416e1f656715b96e8",
+    "src/native/browser/ui/cinematic-timeline.ts": "16574e171e69bbdd67914f32866f17cd7876d24bf9ee7e2474d38db7d9c66c49",
+    "src/native/browser/ui/frontier-active-layer.tsx": "8ced44cf86072e47ee26c545cf24e3e5a00e182956019528246c5adfe0b05b8d",
+    "src/native/browser/ui/frontier-activity.tsx": "0408c086e39bcbbf67f06d7aea1c17a8deb6f6607cb54b86f7ef36e4e45df94e",
+    "src/native/browser/ui/frontier-anomaly.css": "afe25bf5652d9c5d1d5d8c945dcbd3c840815326150ed514f1a5cbfb2e36c988",
+    "src/native/browser/ui/frontier-anomaly.tsx": "67ad449e3f85bc5864c5b2ff615880d1b44514930ca8c6e5e877210cab169238",
+    "src/native/browser/ui/frontier-cinematic.css": "6ed2ffea86030fa84424aa47276c472c6795e87fbdb34b1a3168263a5128294a",
+    "src/native/browser/ui/frontier-cinematic.tsx": "de98fb1bb6d7c9bbb7bc3b656b4ce537f7e87156630b29a38b379f379f01e8fd",
+    "src/native/browser/ui/frontier-concealments.css": "16cabe965f8113a1fea3446b9db503ec8694c459d1b98d7004e9b13bd7db8844",
+    "src/native/browser/ui/frontier-concealments.tsx": "d5faf64bfcf478cd6e29dffc9f6d0e0f32fa8d214e55221cff58d989924f6128",
+    "src/native/browser/ui/frontier-dimension-cloth.tsx": "0a2af4c8edbb94c96b920702eab12db7fad2b75bd4a28eda74b6eb4624b57451",
+    "src/native/browser/ui/frontier-header-map.tsx": "37e6a76c722d25b552e7a980e2859fb1f6937151f0638977978da8917bf9e56c",
+    "src/native/browser/ui/frontier-host.ts": "b9f4561f4775ccd802e3c03f6642a15fb760e5aada10d7ce22be6523f4eec1ea",
+    "src/native/browser/ui/frontier-invitation.tsx": "0b3306bbb1a1382e27ec681d10b4003faed06ccd5ddd6a8fe9ca4f278c06085f",
+    "src/native/browser/ui/frontier-letter-check.tsx": "e9660e13a06ad95662b4fd477a7495136e458c6eb609769ec2511ef397c218f1",
+    "src/native/browser/ui/frontier-letter-gestures.ts": "fb7f69781ae76a4e5ab028bcb909578fef7d3fed851a32554b5f927c53771bb9",
+    "src/native/browser/ui/frontier-letter-modal.tsx": "a42cab117664ba5601e94248e49efc7a633147e18a852a448695153dfa10aaf6",
+    "src/native/browser/ui/frontier-letter-scene.tsx": "7202d026a512ae19350df83f5ebb07efcb63e6600f252b18ebb25822f949ad26",
+    "src/native/browser/ui/frontier-letter.css": "852966e98bd9b32f4f4f1e0657b4b0669d792b3b405eeca0c32a1d3f18219c35",
+    "src/native/browser/ui/frontier-mini-signature.tsx": "c46aa3cce9e929d9574479cf358ffd835e59afbb0ddb05f3d498a1bbc10e09e3",
+    "src/native/browser/ui/frontier-quest-layer.tsx": "f216c92d6b0ef5cc2b3912795de5d0e34fe4307ade02fd65fd705431baacbe7f",
+    "src/native/browser/ui/frontier-quest.css": "5d965feae2639ab476ad27652e8e3c25caa20224e634177180bf19bff3f56e3a",
+    "src/native/browser/ui/frontier-race-results.tsx": "1e6626ced6d95d89ffd484088e066f58608814f0ccd33ff322fe1a5b9d3fd85d",
+    "src/native/browser/ui/frontier-relic-art.css": "eb706c993e8944c4843bdae11807f4112da578f5e9af90c12c57a60f5c5ec465",
+    "src/native/browser/ui/frontier-relic-art.tsx": "eb3b6a3f1ca4cd7c5598b2c5196b2681a8dbaee7daa48ef782fcc21f56bcc52b",
+    "src/native/browser/ui/frontier-results.css": "736051e465ee841faa9e2f4e743b2748c05052f0d348f2f882e7d34ada0aac4c",
+    "src/native/browser/ui/frontier-signature-geometry.ts": "ba082b98310d9490d6626e15ef3148af22e85795b5ff9399c6b99cace690fe7c",
+    "src/native/browser/ui/frontier-signature-pad.css": "83e181f72dfe8e82e55bf69bba6fcbce2fc208fb39794f3ede41d6eedeed42d2",
+    "src/native/browser/ui/frontier-signature-pad.tsx": "54750b14a852fb0c03d348e6f3f48bf18ea918f1ce27e8e921f10a0bc11f4feb",
+    "src/native/browser/ui/frontier-theme-card.tsx": "73205f6eb59f636a43ef18e0b07c9f3844f6511aa775e6ab2b7408c15777f859",
+    "src/native/browser/ui/frontier-theme.css": "589a0a06f08a6750361d4ed5a8d2d079f4a2f703ad76b630dae474ba2cc365df",
+    "src/native/browser/ui/frontier-types.ts": "81f2d499aa5031c16c97caba70ad20c36885969c6bf0c0979faac58d68b738e3",
+    "src/native/browser/ui/frontier-wallpaper.ts": "ba4b7dfcb719e493fed12d5532b3fbc20b456ffcc555b296d8bcf762acccd577",
+    "src/native/browser/ui/secret-backdrop.css": "ebb29b069abfa5fa9e646f7a6a6fc8af7c72f742aff8dce4711ebabacdd37a63",
+    "src/native/browser/ui/secret-backdrop.tsx": "4f5c984ab16ec6096d020f54a4a841d7736ab7d0a69cd6aadb267b643c268916",
+    "src/native/browser/ui/use-corpse-magnet.ts": "522bee14a214a99e0b131be72d6ee97f6ed7f5a810a95752cba9f741b8e0d3d4",
+    "src/native/server/frontier-achievement-declaration.ts": "aa56f841a1197e1b151e7f08aa0ee0dafaea9534dcc58d0ecca4e2a656abf569",
+    "src/native/server/frontier-collectible-rules.ts": "4535b64b65ff9a7ef08abb3e0520110513937f03e89764ca7f67d0cb3c323348",
+    "src/native/server/frontier-race-audit.ts": "1cf03f30938a4a407e04175f5e791049ec9fb246939addf33eb6c465da7df5a0",
+    "src/native/server/frontier-rules.ts": "1e5abb478140d1415433d4bc713f88af029fd55d3d42e7d6ce97d58047763df5",
+    "src/race-rules.ts": "e41cef0bd801dfce27082af3f294c157a2af5c608746c81ac7aa3efcf5b59d4f",
+    "src/race-time.ts": "51c04b2bb199fe758c855d5c5867f5051e36a4526c0aeefb2c57de758b24d760",
+    "src/race.ts": "9fa3c5a8f3d52e24d8e9b3a9547a64d365999b1758a9455f0a168f748d014b97"
   }
 }
