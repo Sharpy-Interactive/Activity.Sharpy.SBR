@@ -1,0 +1,595 @@
+/* Secret "Frontier D4C" theme (html[data-secret-theme='frontier']). Everything below is
+   scoped to that attribute, so normal themes are untouched. Tokens first, then Sharpy color roles,
+   then the Western / SBR components (chamfered cards, brass sliders and switches, ticket
+   now-playing, value stamps). */
+html[data-secret-theme='frontier'] {
+  --d4c-bg-deep: #0B0C16;
+  --d4c-surface: rgba(18, 15, 30, 0.88);
+  --d4c-surface-elevated: rgba(32, 22, 46, 0.92);
+  --d4c-pink: #F279A6;
+  --d4c-pink-glow: rgba(242, 121, 166, 0.45);
+  --d4c-cyan: #72D6F5;
+  --d4c-gold: #E6BD65;
+  --d4c-gold-bright: #FFF0B5;
+  --d4c-gold-border: rgba(230, 189, 101, 0.5);
+  --d4c-text-main: #F7EFE1;
+  --d4c-text-muted: #C4B59B;
+  --font-western-display: 'Rye', 'Cinzel Decorative', serif;
+  --font-western-serif: 'Playfair Display', 'Georgia', serif;
+  --font-western-mono: 'JetBrains Mono', monospace;
+  /* Card recipe (used by every chamfered card). */
+  --d4c-card-bg:
+    repeating-linear-gradient(45deg, rgba(230, 194, 122, 0.03) 0 1px, transparent 1px 6px),
+    linear-gradient(145deg, rgba(16, 14, 28, 0.9) 0%, rgba(28, 19, 38, 0.86) 100%);
+  --d4c-chamfer: polygon(12px 0, calc(100% - 12px) 0, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px), 0 12px);
+  --d4c-chamfer-in: polygon(11.5px 0, calc(100% - 11.5px) 0, 100% 11.5px, 100% calc(100% - 11.5px), calc(100% - 11.5px) 100%, 11.5px 100%, 0 calc(100% - 11.5px), 0 11.5px);
+
+  /* Frontier overrides Sharpy color roles; legacy aliases remain for unmigrated views. */
+  color-scheme: dark;
+  --md-sys-color-primary: var(--d4c-pink) !important;
+  --md-sys-color-on-primary: #2B0618 !important;
+  --brand-on-primary: #2B0618 !important;
+  --md-sys-color-primary-container: #5A1D3D !important;
+  --brand-primary-container: #5A1D3D !important;
+  --md-sys-color-on-primary-container: #FFD9E8 !important;
+  --brand-on-primary-container: #FFD9E8 !important;
+  --md-sys-color-secondary: var(--d4c-cyan) !important;
+  --brand-secondary: var(--d4c-cyan) !important;
+  --md-sys-color-on-secondary: #002833 !important;
+  --brand-on-secondary: #002833 !important;
+  --md-sys-color-secondary-container: #1E3F52 !important;
+  --brand-secondary-container: #1E3F52 !important;
+  --md-sys-color-on-secondary-container: #CDF1FF !important;
+  --brand-on-secondary-container: #CDF1FF !important;
+  --md-sys-color-tertiary: var(--d4c-gold) !important;
+  --brand-tertiary: var(--d4c-gold) !important;
+  --md-sys-color-on-tertiary: #2A1A00 !important;
+  --brand-on-tertiary: #2A1A00 !important;
+  --md-sys-color-tertiary-container: #4F3A0E !important;
+  --brand-tertiary-container: #4F3A0E !important;
+  --md-sys-color-on-tertiary-container: var(--d4c-gold-bright) !important;
+  --brand-on-tertiary-container: var(--d4c-gold-bright) !important;
+  --md-sys-color-background: var(--d4c-bg-deep) !important;
+  --bg-canvas: var(--d4c-bg-deep) !important;
+  --md-sys-color-on-background: var(--d4c-text-main) !important;
+  --md-sys-color-surface: #100E1C !important;
+  --md-sys-color-surface-dim: #0B0C16 !important;
+  --md-sys-color-surface-bright: #2A2038 !important;
+  --md-sys-color-surface-container-lowest: #0B0C16 !important;
+  --bg-surface-container-lowest: #0B0C16 !important;
+  --md-sys-color-surface-container-low: var(--d4c-surface) !important;
+  --bg-surface-container-low: var(--d4c-surface) !important;
+  --md-sys-color-surface-container: rgba(24, 18, 36, 0.9) !important;
+  --bg-surface-container: rgba(24, 18, 36, 0.9) !important;
+  --md-sys-color-surface-container-high: var(--d4c-surface-elevated) !important;
+  --bg-surface-container-high: var(--d4c-surface-elevated) !important;
+  --md-sys-color-surface-container-highest: rgba(40, 28, 56, 0.94) !important;
+  --bg-surface-container-highest: rgba(40, 28, 56, 0.94) !important;
+  --md-sys-color-surface-variant: #2A2038 !important;
+  --bg-surface-variant: #2A2038 !important;
+  --md-sys-color-on-surface: var(--d4c-text-main) !important;
+  --md-sys-color-on-surface-variant: var(--d4c-text-muted) !important;
+  --md-sys-color-outline: var(--d4c-gold-border) !important;
+  --outline-color: var(--d4c-gold-border) !important;
+  --md-sys-color-outline-variant: rgba(230, 189, 101, 0.26) !important;
+  --md-sys-color-inverse-surface: var(--d4c-text-main) !important;
+  --bg-surface-inverse: var(--d4c-text-main) !important;
+  --md-sys-color-inverse-on-surface: #1A1424 !important;
+  --text-on-inverse: #1A1424 !important;
+  --md-sys-color-inverse-primary: #A3305F !important;
+  --brand-inverse: #A3305F !important;
+  --bg-surface: rgba(14, 12, 24, 0.92) !important;
+  --text-primary: var(--d4c-text-main) !important;
+  --text-secondary: var(--d4c-text-muted) !important;
+  --border-color: var(--d4c-gold-border) !important;
+  --brand-primary: var(--d4c-pink) !important;
+  --glass-ambient-rgb: 242 121 166;
+  /* No 16px radii and no pills under this theme. */
+  --radius-xl: 0px;
+  --radius-lg: 3px;
+  --md-sys-shape-corner-extra-small: 2px;
+  --md-sys-shape-corner-small: 3px;
+  --md-sys-shape-corner-medium: 4px;
+  --md-sys-shape-corner-large: 4px;
+  --md-sys-shape-corner-extra-large: 6px;
+  --md-sys-shape-corner-full: 6px;
+}
+
+/* Wallpaper (art or cosmic fallback) with a darkening veil for contrast. */
+html[data-secret-theme='frontier'] body {
+  background-color: var(--d4c-bg-deep);
+  background-image:
+    linear-gradient(180deg, rgba(11, 12, 22, 0.55), rgba(11, 12, 22, 0.72)),
+    var(--frontier-wallpaper, none),
+    radial-gradient(ellipse at 50% 45%, rgb(120 60 200 / 0.55), transparent 55%),
+    radial-gradient(circle at 20% 80%, rgb(242 121 166 / 0.25), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgb(114 214 245 / 0.22), transparent 40%);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  color: var(--d4c-text-main);
+}
+
+/* Love Train ribbon under the app bar. */
+html[data-secret-theme='frontier'] body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 9999;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, #F3C663, #FF77A9, transparent);
+}
+
+/* Typography: display face for headings (Cyrillic falls back to Ruslan Display), serif labels. */
+html[data-secret-theme='frontier'] :is(h1, h2, [data-header-slot='brand']) {
+  font-family: 'Rye', 'Cinzel Decorative', 'Ruslan Display', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--d4c-gold);
+}
+html[data-secret-theme='frontier'] h3 {
+  font-family: var(--font-western-serif);
+  font-weight: 700;
+  color: var(--d4c-gold);
+}
+html[data-secret-theme='frontier'] [data-header-slot='brand']::after {
+  content: '✦';
+  margin-inline-start: 4px;
+  color: var(--d4c-gold);
+  font-size: 0.8em;
+}
+
+/* No pills: buttons, links and nav items get small bevelled corners instead of 9999px radii. */
+html[data-secret-theme='frontier'] :is(button, a, [role='button'], [role='tab'], [role='menuitem']):not(.sharpy-switch) {
+  border-radius: 4px !important;
+}
+html[data-secret-theme='frontier'] :is(button, a, [role='button'])[data-active='true'],
+html[data-secret-theme='frontier'] nav :is(a, button)[aria-current='page'] {
+  box-shadow: inset 2px 0 0 #F3C663, inset 0 0 0 1px rgba(229, 184, 92, 0.35) !important;
+}
+
+/* A. Cards: octagonal chamfer, gold outer line, pink inner line, rivets, Love Train edge. */
+html[data-secret-theme='frontier'] :is(
+  .edge-card, .queue-page__root, .settings-card-body, .settings-md3, [data-glass-setting], [data-frontier-setting], [data-theme-color-card]
+) {
+  position: relative;
+  isolation: isolate;
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html[data-secret-theme='frontier'] :is(
+  .edge-card, .queue-page__root, .settings-card-body, .settings-md3, [data-glass-setting], [data-frontier-setting], [data-theme-color-card]
+)::before {
+  content: '' !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: -2 !important;
+  clip-path: var(--d4c-chamfer);
+  background:
+    linear-gradient(90deg, transparent, #F3C663, #FF77A9, transparent) top / 100% 2px no-repeat,
+    linear-gradient(180deg, #F3C663, #FF77A9 45%, transparent) left / 2px 70% no-repeat,
+    rgba(229, 184, 92, 0.55) !important;
+  pointer-events: none;
+  opacity: 1 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html[data-secret-theme='frontier'] :is(
+  .edge-card, .queue-page__root, .settings-card-body, .settings-md3, [data-glass-setting], [data-frontier-setting], [data-theme-color-card]
+)::after {
+  content: '' !important;
+  position: absolute !important;
+  inset: 1px !important;
+  z-index: -1 !important;
+  clip-path: var(--d4c-chamfer-in);
+  background:
+    radial-gradient(circle at 10px 10px, #E6BD65 1.6px, #6b4a14 2.4px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 10px) 10px, #E6BD65 1.6px, #6b4a14 2.4px, transparent 2.8px),
+    radial-gradient(circle at 10px calc(100% - 10px), #E6BD65 1.6px, #6b4a14 2.4px, transparent 2.8px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #E6BD65 1.6px, #6b4a14 2.4px, transparent 2.8px),
+    var(--d4c-card-bg) !important;
+  box-shadow: inset 0 0 0 3px #15111f, inset 0 0 0 4px rgba(232, 111, 154, 0.28) !important;
+  backdrop-filter: blur(14px) saturate(130%);
+  -webkit-backdrop-filter: blur(14px) saturate(130%);
+  pointer-events: none;
+  opacity: 1 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+/* Cards nested in a card (queue header inside the queue panel) stay flat. */
+html[data-secret-theme='frontier'] .queue-page__root .edge-card::before,
+html[data-secret-theme='frontier'] .queue-page__root .edge-card::after { content: none !important; }
+html[data-secret-theme='frontier'] .queue-page__root { padding: 18px 20px; }
+html[data-secret-theme='frontier'] :is([role='radiogroup'], [role='tablist'], [role='group']) { border-radius: 4px !important; }
+/* The theme colour block is a plain group in other themes; a padded card here. */
+html[data-secret-theme='frontier'] [data-theme-color-card] { padding: 18px 20px; }
+html[data-secret-theme='frontier'] .settings-md3 { overflow: visible; }
+/* Inner tiles keep a light bevel instead of 16–28px radii. */
+html[data-secret-theme='frontier'] :is(.queue-insights__stat, .settings-row, [data-media-row]) {
+  border-radius: 0 !important;
+}
+html[data-secret-theme='frontier'] .queue-insights__stat {
+  background: rgba(32, 22, 46, 0.72) !important;
+  clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  box-shadow: inset 0 0 0 1px rgba(229, 184, 92, 0.3) !important;
+}
+
+/* B. Sliders: 8px bevelled track in a brass frame with a tick scale; faceted diamond thumb. */
+html[data-secret-theme='frontier'] input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 34px !important;
+  background:
+    repeating-linear-gradient(90deg, rgba(229, 184, 92, 0.7) 0 1px, transparent 1px 50%) left 9px bottom 0 / calc(100% - 18px) 9px no-repeat,
+    repeating-linear-gradient(90deg, rgba(229, 184, 92, 0.45) 0 1px, transparent 1px 10%) left 9px bottom 0 / calc(100% - 18px) 5px no-repeat,
+    linear-gradient(90deg, transparent calc(100% - 10px), rgba(229, 184, 92, 0.7) calc(100% - 10px) calc(100% - 9px), transparent calc(100% - 9px)) left 0 bottom 0 / 100% 9px no-repeat !important;
+  accent-color: var(--d4c-pink);
+  cursor: pointer;
+}
+html[data-secret-theme='frontier'] input[type='range']::-webkit-slider-runnable-track {
+  height: 10px !important;
+  border-radius: 0 !important;
+  background: var(--track, linear-gradient(90deg, #591C3B, #C84B7C 60%, #F279A6)) padding-box, rgba(229, 184, 92, 0.5) border-box !important;
+  border: 1px solid rgba(229, 184, 92, 0.5) !important;
+  clip-path: polygon(5px 0, calc(100% - 5px) 0, 100% 50%, calc(100% - 5px) 100%, 5px 100%, 0 50%);
+}
+html[data-secret-theme='frontier'] input[type='range']::-moz-range-track {
+  height: 8px !important;
+  border-radius: 0 !important;
+  background: var(--track, linear-gradient(90deg, #591C3B, #C84B7C 60%, #F279A6)) !important;
+  border: 1px solid rgba(229, 184, 92, 0.5) !important;
+}
+html[data-secret-theme='frontier'] input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 18px !important;
+  height: 18px !important;
+  margin-top: -5px !important;
+  border-radius: 0 !important;
+  border: 2px solid #F3C663 !important;
+  background:
+    radial-gradient(circle, #1a0f22 0 2px, transparent 2.5px),
+    linear-gradient(135deg, #ff9cc2 0%, #E86F9A 45%, #8f2c58 100%) !important;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px #3a2408, 0 2px 4px rgba(0, 0, 0, 0.6) !important;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+html[data-secret-theme='frontier'] input[type='range']::-moz-range-thumb {
+  width: 14px !important;
+  height: 14px !important;
+  border-radius: 0 !important;
+  border: 2px solid #F3C663 !important;
+  background: radial-gradient(circle, #1a0f22 0 2px, transparent 2.5px), #E86F9A !important;
+  transform: rotate(45deg);
+}
+html[data-secret-theme='frontier'] input[type='range']:is(:hover, :active, :focus-visible)::-webkit-slider-thumb {
+  transform: rotate(135deg);
+  box-shadow: 0 0 0 1px #3a2408, 0 0 12px 3px rgba(243, 198, 99, 0.75) !important;
+}
+
+/* C. Switch: 56×28 mechanical toggle in an octagonal brass frame; faceted ★ shield handle. */
+html[data-secret-theme='frontier'] .sharpy-switch-track { flex-basis: 56px; }
+html[data-secret-theme='frontier'] .sharpy-switch-track {
+  width: 56px !important;
+  height: 28px !important;
+  border-radius: 0 !important;
+  border: 0 !important;
+  clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% calc(100% - 7px), calc(100% - 7px) 100%, 7px 100%, 0 calc(100% - 7px), 0 7px);
+  background: linear-gradient(90deg, #1b1426, #2c2238) padding-box !important;
+  box-shadow: inset 0 0 0 1px rgba(229, 184, 92, 0.6), inset 0 0 0 3px #120d1c !important;
+}
+html[data-secret-theme='frontier'] .sharpy-switch[aria-checked='true'] .sharpy-switch-track {
+  background: linear-gradient(90deg, #591C3B, #C84B7C) !important;
+  box-shadow: inset 0 0 0 1px #F3C663, inset 0 0 8px rgba(255, 224, 125, 0.35) !important;
+}
+html[data-secret-theme='frontier'] .sharpy-switch-thumb {
+  width: 22px !important;
+  height: 22px !important;
+  top: 3px;
+  inset-inline-start: 3px;
+  border-radius: 0 !important;
+  clip-path: polygon(50% 0, 100% 18%, 92% 70%, 50% 100%, 8% 70%, 0 18%);
+  background: linear-gradient(160deg, #FFF0B5, #E6BD65 50%, #8a6420) !important;
+  display: grid;
+  place-items: center;
+}
+html[data-secret-theme='frontier'] .sharpy-switch-thumb::before,
+html[data-secret-theme='frontier'] .sharpy-switch-track::before,
+html[data-secret-theme='frontier'] .sharpy-switch-track::after { display: none !important; }
+html[data-secret-theme='frontier'] .sharpy-switch-thumb::after {
+  content: '★' !important;
+  position: static !important;
+  display: block !important;
+  width: auto !important;
+  height: auto !important;
+  background: none !important;
+  font-size: 11px;
+  line-height: 1;
+  color: #3a1430 !important;
+  opacity: 1 !important;
+}
+html[data-secret-theme='frontier'] .sharpy-switch[aria-checked='true'] .sharpy-switch-thumb { inset-inline-start: 31px; }
+html[data-secret-theme='frontier'] .sharpy-switch[aria-checked='true'] .sharpy-switch-thumb::after { color: #8f1f4f; }
+
+/* D. Now playing = 1890 race ticket: double gold frame, side notches, octagon cover. */
+html[data-secret-theme='frontier'] [data-tour='player-card'] {
+  -webkit-mask:
+    radial-gradient(circle 11px at 0 50%, transparent 10px, #000 11px) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 50%, transparent 10px, #000 11px) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 11px at 0 50%, transparent 10px, #000 11px) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 50%, transparent 10px, #000 11px) right / 51% 100% no-repeat;
+}
+html[data-secret-theme='frontier'] [data-tour='player-card']::after {
+  box-shadow: inset 0 0 0 3px #15111f, inset 0 0 0 4px rgba(243, 198, 99, 0.75), inset 0 0 0 7px #15111f, inset 0 0 0 8px rgba(243, 198, 99, 0.45) !important;
+}
+html[data-secret-theme='frontier'] [data-tour='player-card'] [data-player-part='player:media'] > * {
+  clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px);
+  border-radius: 0 !important;
+}
+html[data-secret-theme='frontier'] .queue-page__frontier-mark {
+  display: block !important;
+  margin: 0 0 4px;
+  font-family: var(--font-western-serif);
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--d4c-gold);
+  white-space: nowrap;
+  overflow: hidden;
+}
+html[data-secret-theme='frontier'] [data-tour='queue-list'] { counter-reset: d4c-row; }
+html[data-secret-theme='frontier'] [data-tour='queue-list'] [data-media-row] {
+  counter-increment: d4c-row;
+  border-bottom: 1px dashed rgba(229, 184, 92, 0.25);
+}
+html[data-secret-theme='frontier'] [data-tour='queue-list'] [data-media-row]::before {
+  content: counter(d4c-row, upper-roman) '.';
+  flex: 0 0 2.4em;
+  font-family: var(--font-western-serif);
+  font-weight: 700;
+  font-size: 14px;
+  text-align: right;
+  color: var(--d4c-gold);
+}
+
+/* E. Value stamps and brass icon buttons. */
+html[data-secret-theme='frontier'] [data-value-stamp] {
+  background: rgba(229, 184, 92, 0.12);
+  border: 1px solid rgba(229, 184, 92, 0.35);
+  padding: 2px 6px;
+  font-family: var(--font-western-mono);
+  font-size: 13px;
+  line-height: 1.4;
+  color: #F5E6C8;
+}
+html[data-secret-theme='frontier'] [data-brass-btn] button {
+  border-radius: 0 !important;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: linear-gradient(160deg, #3b2a12, #1d150a) !important;
+  color: #F3C663 !important;
+  transition: filter 150ms ease, background 150ms ease;
+}
+html[data-secret-theme='frontier'] [data-brass-btn] button:is(:hover, :focus-visible) {
+  background: linear-gradient(160deg, #6b4c1a, #3b2a12) !important;
+  filter: drop-shadow(0 0 6px rgba(243, 198, 99, 0.85));
+}
+
+.secret-sparkle {
+  position: fixed;
+  z-index: 10000;
+  pointer-events: none;
+  translate: -50% -50%;
+  color: #e3b341;
+  font-size: 14px;
+  text-shadow: 0 0 6px rgb(227 179 65 / 0.8);
+  animation: secret-sparkle 800ms ease-out forwards;
+}
+
+.secret-sparkle[data-reduced='true'] {
+  animation: secret-sparkle-fade 500ms linear forwards;
+}
+
+@keyframes secret-sparkle {
+  0% { opacity: 0; scale: 0.4; rotate: 0deg; }
+  30% { opacity: 1; scale: 1.2; }
+  100% { opacity: 0; scale: 0.8; rotate: 72deg; translate: -50% -140%; }
+}
+
+@keyframes secret-sparkle-fade {
+  0%, 60% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Glass preview tiles follow the bevelled language too. */
+html[data-secret-theme='frontier'] [data-glass-setting] [aria-hidden='true'],
+html[data-secret-theme='frontier'] [data-glass-setting] [aria-hidden='true'] * { border-radius: 4px !important; }
+html[data-secret-theme='frontier'] [data-frontier-setting] > div,
+html[data-secret-theme='frontier'] [data-frontier-setting] > div > span[aria-hidden='true'] { border-radius: 4px !important; }
+
+
+/* Frontier is an independent overlay on the selected light/dark base mode.
+   Keep the brass bevels and manga typography, but provide a real high-contrast
+   light Material 3 palette when System/Light resolves to light. */
+html[data-secret-theme='frontier'][data-theme='light'] {
+  color-scheme: light;
+  --d4c-bg-deep: #FAF5EF;
+  --d4c-surface: rgba(255, 251, 246, 0.96);
+  --d4c-surface-elevated: rgba(247, 238, 229, 0.97);
+  --d4c-pink: #78244D;
+  --d4c-pink-glow: rgba(169, 65, 107, 0.22);
+  --d4c-cyan: #005F73;
+  --d4c-gold: #79510F;
+  --d4c-gold-bright: #67430A;
+  --d4c-gold-border: rgba(122, 82, 26, 0.52);
+  --d4c-text-main: #231B22;
+  --d4c-text-muted: #62545F;
+  --d4c-card-bg:
+    repeating-linear-gradient(45deg, rgba(150, 101, 39, 0.025) 0 1px, transparent 1px 6px),
+    linear-gradient(145deg, rgba(255, 252, 248, 0.97), rgba(248, 237, 232, 0.94));
+  --md-sys-color-primary: var(--d4c-pink) !important;
+  --md-sys-color-on-primary: #FFFFFF !important;
+  --brand-on-primary: #FFFFFF !important;
+  --md-sys-color-primary-container: #F7D9E8 !important;
+  --brand-primary-container: #F7D9E8 !important;
+  --md-sys-color-on-primary-container: #40112A !important;
+  --brand-on-primary-container: #40112A !important;
+  --md-sys-color-secondary: var(--d4c-cyan) !important;
+  --brand-secondary: var(--d4c-cyan) !important;
+  --md-sys-color-on-secondary: #FFFFFF !important;
+  --brand-on-secondary: #FFFFFF !important;
+  --md-sys-color-secondary-container: #D0EEF3 !important;
+  --brand-secondary-container: #D0EEF3 !important;
+  --md-sys-color-on-secondary-container: #103D46 !important;
+  --brand-on-secondary-container: #103D46 !important;
+  --md-sys-color-tertiary: var(--d4c-gold) !important;
+  --brand-tertiary: var(--d4c-gold) !important;
+  --md-sys-color-on-tertiary: #FFFFFF !important;
+  --brand-on-tertiary: #FFFFFF !important;
+  --md-sys-color-tertiary-container: #FCE8B9 !important;
+  --brand-tertiary-container: #FCE8B9 !important;
+  --md-sys-color-on-tertiary-container: #553A10 !important;
+  --brand-on-tertiary-container: #553A10 !important;
+  --md-sys-color-background: var(--d4c-bg-deep) !important;
+  --md-sys-color-on-background: var(--d4c-text-main) !important;
+  --md-sys-color-surface: #FFFDF9 !important;
+  --md-sys-color-surface-dim: #E4DCD5 !important;
+  --md-sys-color-surface-bright: #FFFDF9 !important;
+  --md-sys-color-surface-container-lowest: #FFFFFF !important;
+  --bg-surface-container-lowest: #FFFFFF !important;
+  --md-sys-color-surface-container-low: var(--d4c-surface) !important;
+  --md-sys-color-surface-container: #F7EEE8 !important;
+  --md-sys-color-surface-container-high: var(--d4c-surface-elevated) !important;
+  --md-sys-color-surface-container-highest: #EBDCD7 !important;
+  --md-sys-color-surface-variant: #EEDFE3 !important;
+  --bg-surface-variant: #EEDFE3 !important;
+  --md-sys-color-on-surface: var(--d4c-text-main) !important;
+  --md-sys-color-on-surface-variant: var(--d4c-text-muted) !important;
+  --md-sys-color-outline: var(--d4c-gold-border) !important;
+  --outline-color: var(--d4c-gold-border) !important;
+  --md-sys-color-outline-variant: rgba(122, 82, 26, 0.25) !important;
+  --md-sys-color-inverse-surface: #31232B !important;
+  --bg-surface-inverse: #31232B !important;
+  --md-sys-color-inverse-on-surface: #FFF8F4 !important;
+  --text-on-inverse: #FFF8F4 !important;
+  --md-sys-color-inverse-primary: #F3A4C5 !important;
+  --brand-inverse: #F3A4C5 !important;
+  --bg-canvas: var(--d4c-bg-deep) !important;
+  --bg-surface: var(--d4c-surface) !important;
+  --bg-surface-container: #F7EEE8 !important;
+  --bg-surface-container-low: #FFF9F4 !important;
+  --bg-surface-container-high: #F0E4DD !important;
+  --bg-surface-container-highest: #EBDCD7 !important;
+  --bg-surface-header: #FFF9F4 !important;
+  --text-primary: var(--d4c-text-main) !important;
+  --text-secondary: var(--d4c-text-muted) !important;
+  --border-color: var(--d4c-gold-border) !important;
+  --brand-primary: var(--d4c-pink) !important;
+  --glass-ambient-rgb: 169 65 107;
+}
+html[data-secret-theme='frontier'][data-theme='light'] body {
+  color: var(--d4c-text-main);
+  background-color: var(--d4c-bg-deep);
+  background-image:
+    linear-gradient(180deg, rgba(250, 245, 239, .88), rgba(250, 245, 239, .93)),
+    var(--frontier-wallpaper, none),
+    radial-gradient(ellipse at 50% 45%, #f9d2e0, transparent 60%);
+}
+html[data-secret-theme='frontier'][data-theme='light'] :is(
+  .edge-card, .queue-page__root, .settings-card-body, .settings-md3,
+  [data-glass-setting], [data-frontier-setting], [data-theme-color-card]
+)::after {
+  box-shadow: inset 0 0 0 3px #FFFAF4, inset 0 0 0 4px rgba(122, 82, 26, .26) !important;
+}
+html[data-secret-theme='frontier'][data-theme='light'] .queue-insights__stat {
+  background: rgba(250, 237, 229, .9) !important;
+}
+html[data-secret-theme='frontier'][data-theme='light'] [data-tour='player-card']::after {
+  box-shadow: inset 0 0 0 3px #FFFAF4, inset 0 0 0 4px rgba(122,82,26,.6), inset 0 0 0 7px #FFFAF4, inset 0 0 0 8px rgba(122,82,26,.3) !important;
+}
+html[data-secret-theme='frontier'][data-theme='light'] [data-value-stamp] {
+  color: #4E303A;
+  background: rgba(163, 100, 122, .08);
+}
+html[data-secret-theme='frontier'][data-theme='light'] .sharpy-switch-track {
+  background: linear-gradient(90deg, #F6E4DF, #EBD2D7) !important;
+  box-shadow: inset 0 0 0 1px rgba(122,82,26,.65), inset 0 0 0 3px #FFF9F1 !important;
+}
+html[data-secret-theme='frontier'][data-theme='light'] .sharpy-switch[aria-checked='true'] .sharpy-switch-track {
+  background: linear-gradient(90deg, #E8A4C2, #AD4F80) !important;
+}
+html[data-secret-theme='frontier'][data-theme='light'] input[type='range']::-webkit-slider-thumb,
+html[data-secret-theme='frontier'][data-theme='light'] input[type='range']::-moz-range-thumb {
+  box-shadow: 0 0 0 1px #A6742B, 0 2px 4px rgba(80, 51, 36, .18) !important;
+}
+
+
+/* Frontier has its own decorative 2px Love Train ribbon on ::before.
+   Put the three ambient lights on ::after so neither layer replaces the other. */
+
+
+/* Without glass, Frontier cards must not show the wallpaper through a tinted
+   pseudo-element. Keep the western bevel and rivets, but paint opaque surfaces. */
+html[data-secret-theme='frontier'][data-glassmorphism='false'] {
+  --d4c-surface: #171320;
+  --d4c-surface-elevated: #221a2e;
+  --d4c-card-bg:
+    repeating-linear-gradient(45deg, rgba(230, 194, 122, .03) 0 1px, transparent 1px 6px),
+    linear-gradient(145deg, #100e1c 0%, #1c1326 100%);
+  --md-sys-color-surface-container-low: #171320 !important;
+  --md-sys-color-surface-container: #1b1628 !important;
+  --md-sys-color-surface-container-high: #221a2e !important;
+  --md-sys-color-surface-container-highest: #2b2039 !important;
+  --bg-surface: #100e1c !important;
+  --bg-surface-container: #1b1628 !important;
+  --bg-surface-container-low: #171320 !important;
+  --bg-surface-container-high: #221a2e !important;
+  --bg-surface-container-highest: #2b2039 !important;
+}
+html[data-secret-theme='frontier'][data-theme='light'][data-glassmorphism='false'] {
+  --d4c-surface: #fffbf6;
+  --d4c-surface-elevated: #f7eee8;
+  --d4c-card-bg:
+    repeating-linear-gradient(45deg, rgba(150, 101, 39, .025) 0 1px, transparent 1px 6px),
+    linear-gradient(145deg, #fffcf8 0%, #f8ede8 100%);
+  --md-sys-color-surface-container-low: #fffbf6 !important;
+  --md-sys-color-surface-container: #f7eee8 !important;
+  --md-sys-color-surface-container-high: #f0e4dd !important;
+  --md-sys-color-surface-container-highest: #ebdcd7 !important;
+  --bg-surface: #fffcf8 !important;
+  --bg-surface-container: #f7eee8 !important;
+  --bg-surface-container-low: #fffbf6 !important;
+  --bg-surface-container-high: #f0e4dd !important;
+  --bg-surface-container-highest: #ebdcd7 !important;
+}
+html[data-secret-theme='frontier'][data-glassmorphism='false'] :is(
+  .edge-card, .queue-page__root, .settings-card-body, .settings-md3,
+  [data-glass-setting], [data-frontier-setting], [data-theme-color-card]
+)::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-secret-theme='frontier'][data-glassmorphism='false'] .queue-insights__stat {
+  background: #221a2e !important;
+}
+html[data-secret-theme='frontier'][data-theme='light'][data-glassmorphism='false'] .queue-insights__stat {
+  background: #f7eee8 !important;
+}
+
+/* Nested queue cards deliberately omit the decorated pseudo layers.
+   Restore a solid panel in non-glass mode instead of letting the wallpaper through. */
+html[data-secret-theme='frontier'][data-glassmorphism='false'] .queue-page__root .edge-card {
+  background: var(--d4c-surface) !important;
+  clip-path: var(--d4c-chamfer);
+}
+
+/* Solid value tiles when Frontier glassmorphism is disabled. */
+html[data-secret-theme='frontier'][data-glassmorphism='false'] [data-value-stamp] {
+  background: #302334;
+}
+html[data-secret-theme='frontier'][data-glassmorphism='false'][data-theme='light'] [data-value-stamp] {
+  background: #f2e2dc;
+}

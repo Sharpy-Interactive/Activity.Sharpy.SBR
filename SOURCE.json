@@ -10,6 +10,14 @@
       "bcac5b14c0dd4f92d573a198a5eb29b5a95f39a2d310411a31e15c4c4c090d8d",
     "src/native/browser/ui/cinematic-timeline.ts":
       "16574e171e69bbdd67914f32866f17cd7876d24bf9ee7e2474d38db7d9c66c49",
+    "src/native/browser/ui/frontier-anomaly.css":
+      "afe25bf5652d9c5d1d5d8c945dcbd3c840815326150ed514f1a5cbfb2e36c988",
+    "src/native/browser/ui/frontier-anomaly.tsx":
+      "67ad449e3f85bc5864c5b2ff615880d1b44514930ca8c6e5e877210cab169238",
+    "src/native/browser/ui/frontier-cinematic.css":
+      "6ed2ffea86030fa84424aa47276c472c6795e87fbdb34b1a3168263a5128294a",
+    "src/native/browser/ui/frontier-cinematic.tsx":
+      "de98fb1bb6d7c9bbb7bc3b656b4ce537f7e87156630b29a38b379f379f01e8fd",
     "src/native/browser/ui/frontier-concealments.css":
       "16cabe965f8113a1fea3446b9db503ec8694c459d1b98d7004e9b13bd7db8844",
     "src/native/browser/ui/frontier-concealments.tsx":
@@ -40,10 +48,18 @@
       "83e181f72dfe8e82e55bf69bba6fcbce2fc208fb39794f3ede41d6eedeed42d2",
     "src/native/browser/ui/frontier-signature-pad.tsx":
       "54750b14a852fb0c03d348e6f3f48bf18ea918f1ce27e8e921f10a0bc11f4feb",
+    "src/native/browser/ui/frontier-theme-card.tsx":
+      "73205f6eb59f636a43ef18e0b07c9f3844f6511aa775e6ab2b7408c15777f859",
+    "src/native/browser/ui/frontier-theme.css":
+      "589a0a06f08a6750361d4ed5a8d2d079f4a2f703ad76b630dae474ba2cc365df",
     "src/native/browser/ui/frontier-types.ts":
       "81f2d499aa5031c16c97caba70ad20c36885969c6bf0c0979faac58d68b738e3",
     "src/native/browser/ui/frontier-wallpaper.ts":
       "ba4b7dfcb719e493fed12d5532b3fbc20b456ffcc555b296d8bcf762acccd577",
+    "src/native/browser/ui/secret-backdrop.css":
+      "ebb29b069abfa5fa9e646f7a6a6fc8af7c72f742aff8dce4711ebabacdd37a63",
+    "src/native/browser/ui/secret-backdrop.tsx":
+      "4f5c984ab16ec6096d020f54a4a841d7736ab7d0a69cd6aadb267b643c268916",
     "src/native/browser/ui/use-corpse-magnet.ts":
       "522bee14a214a99e0b131be72d6ee97f6ed7f5a810a95752cba9f741b8e0d3d4",
     "src/native/server/frontier-achievement-declaration.ts":

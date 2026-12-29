@@ -1,0 +1,319 @@
+/* D4C 6.478s anime intro: original impact and wipe, fixed Love Train shafts, title, exit. */
+.frontier-cine {
+  --cine-level: 0.3;
+  --cine-cosmic:
+    radial-gradient(ellipse at 50% 45%, rgb(120 60 200 / 0.55), transparent 55%),
+    radial-gradient(circle at 20% 80%, rgb(255 111 181 / 0.25), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgb(94 240 255 / 0.22), transparent 40%),
+    #0b0c16;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-theme-cinematic, 2147483647);
+  overflow: hidden;
+  background: #0b0c16;
+  color: #fff;
+  contain: strict;
+  transition: opacity 500ms ease;
+}
+.frontier-cine[data-leaving='true'] {
+  opacity: 0;
+  pointer-events: none !important;
+  visibility: hidden;
+}
+/* Glass mode styles dialogs with a backdrop blur; the intro must never blur the UI. */
+.frontier-cine,
+.frontier-cine > * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0;
+}
+.frontier-cine > * { position: absolute; pointer-events: none; }
+
+/* Wallpaper art (cosmic fallback underneath if the image fails). */
+.d4c-wall {
+  inset: -4%;
+  background: var(--cine-wall, none) center / cover no-repeat, var(--cine-cosmic);
+  opacity: 0;
+}
+.frontier-cine:is([data-phase='wipe'], [data-phase='title']) .d4c-wall { opacity: 1; animation: d4c-wall-drift 3s linear both; }
+.frontier-cine[data-phase='title'] .d4c-wall { filter: brightness(0.55) saturate(1.1); transition: filter 300ms; }
+@keyframes d4c-wall-drift { from { transform: scale(1.04); } to { transform: scale(1.12); } }
+
+/* 0.00–0.75: radial manga burst with screentone — fully covers the old UI. */
+.d4c-burst {
+  inset: 0;
+  background:
+    radial-gradient(circle, rgb(10 10 18 / 0.85) 1.3px, transparent 1.8px) 0 0 / 9px 9px,
+    radial-gradient(circle at 50% 50%, #fff 0 12%, #ffd0e4 22%, #ff2a85 48%, #12040c 78%);
+  opacity: 0;
+}
+.d4c-canvas { inset: 0; width: 100%; height: 100%; }
+.frontier-cine[data-phase='burst'] .d4c-burst { opacity: 1; animation: d4c-shake 120ms steps(3) infinite; }
+.frontier-cine[data-phase='burst'] .d4c-canvas { animation: d4c-lines-scale 750ms ease-out both; }
+@keyframes d4c-lines-scale { from { transform: scale(1); } to { transform: scale(1.08); } }
+@keyframes d4c-shake {
+  0% { translate: -6px 4px; }
+  33% { translate: 6px -5px; }
+  66% { translate: -4px -6px; }
+  100% { translate: 0 0; }
+}
+
+.d4c-sfx { inset: 0; display: grid; place-items: center; opacity: 0; z-index: 3; }
+.d4c-sfx > span {
+  font: 900 clamp(64px, 15vw, 210px) / 1 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', system-ui, sans-serif;
+  letter-spacing: -0.05em;
+  color: #fff;
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+  text-shadow: 1px 1px 0 #ff2a85, 2px 2px 0 #ff2a85, 3px 3px 0 #ff2a85, 4px 4px 0 #ff2a85, 5px 5px 0 #ff2a85, 6px 6px 0 #ff2a85,
+    7px 7px 0 #ff2a85, 8px 8px 0 #000;
+  transform: rotate(-12deg);
+}
+.frontier-cine[data-phase='burst'] .d4c-sfx { opacity: 1; animation: d4c-shake 110ms steps(3) 180ms infinite; }
+.frontier-cine[data-phase='burst'] .d4c-sfx > span { animation: d4c-sfx-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes d4c-sfx-in { from { transform: rotate(-12deg) scale(2.2); } to { transform: rotate(-12deg) scale(1); } }
+
+/* Classic manga/anime dimensional wipe replaces the flat flag and silhouette.
+   Radial ink strokes flash over the original screentone burst, then dissolve
+   to the cosmic wallpaper. Nothing here resembles a character cutout. */
+.d4c-anime-wipe {
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse at 50% 52%, #fff9e8 0 3%, #ff80be 14%, #bc2682 34%, #240c3c 66%, #080813 100%);
+}
+.d4c-anime-wipe::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: repeating-conic-gradient(from -14deg at 50% 50%,
+    #07040d 0deg 1.5deg, transparent 1.5deg 8deg,
+    #ffe0ed 8deg 9deg, transparent 9deg 18deg);
+  mix-blend-mode: multiply;
+  animation: d4c-anime-ink-zoom 900ms cubic-bezier(.14,.66,.28,1) both;
+}
+.d4c-anime-wipe::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, transparent 12%, #080713bb 100%);
+}
+.d4c-anime-wipe > span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150vmax;
+  height: clamp(2px, .45vmin, 6px);
+  transform-origin: 0 50%;
+  transform: rotate(var(--streak-angle)) scaleX(.1);
+  background: linear-gradient(90deg, #fff8f2, #f445a9 30%, transparent 88%);
+  box-shadow: 0 0 12px #fd7ac5;
+  animation: d4c-anime-streak 650ms cubic-bezier(.13,.75,.3,1) both;
+}
+.frontier-cine:is([data-phase='burst'], [data-phase='wipe']) .d4c-anime-wipe { opacity: 1; }
+.frontier-cine[data-phase='wipe'] .d4c-anime-wipe { opacity: 0; transition: opacity 320ms ease-out; }
+@keyframes d4c-anime-ink-zoom {
+  from { transform: scale(.55) rotate(-10deg); filter: contrast(1.8); }
+  to { transform: scale(1.4) rotate(4deg); filter: contrast(1.1); }
+}
+@keyframes d4c-anime-streak {
+  from { opacity: 0; transform: rotate(var(--streak-angle)) scaleX(.1); }
+  30% { opacity: .95; }
+  to { opacity: 0; transform: rotate(var(--streak-angle)) scaleX(1.1); }
+}
+
+/* Love Train: fixed 100px grid, straight vertical gold-and-white beams.
+   The React host sets left position in pixels and one reveal delay per shaft.
+   Neither the beams nor their glow move after appearing. */
+.d4c-threads { inset: 0; z-index: 2; opacity: 0; overflow: hidden; pointer-events: none; }
+.d4c-threads::before, .d4c-threads::after { content: none !important; }
+.d4c-threads > span {
+  position: absolute;
+  top: -5%;
+  bottom: -5%;
+  width: 16px;
+  border-radius: 0;
+  opacity: 0;
+  transform: none;
+  background: linear-gradient(90deg,
+    transparent 0%, #ffca6560 10%, #ffdc8b 24%,
+    #fff9ce 42%, #fffefd 50%, #fff6c4 60%,
+    #ffcf72 80%, transparent 100%);
+  box-shadow: 0 0 9px 3px #ffe2a9b0,
+    0 0 25px 10px #ffcb6b85,
+    0 0 60px 20px #efb24540;
+  will-change: opacity;
+}
+.frontier-cine:is([data-phase='title'], [data-phase='exit']) .d4c-threads {
+  opacity: 1;
+}
+.frontier-cine:is([data-phase='title'], [data-phase='exit']) .d4c-threads > span {
+  animation: d4c-beam-reveal 520ms ease-out both;
+}
+@keyframes d4c-beam-reveal {
+  from { opacity: 0; }
+  to { opacity: .95; }
+}
+
+/* «ゴ» menacing glyphs: brush style, purple-crimson glow, high-frequency vibration. */
+.d4c-menacing { inset: 0; z-index: 3; opacity: 0; }
+.d4c-menacing > span {
+  position: absolute;
+  font: 900 1em / 1 'Yuji Syuku', 'Noto Serif JP', 'Hiragino Mincho ProN', serif;
+  color: #c0306a;
+  -webkit-text-stroke: 1.5px #1a0820;
+  paint-order: stroke fill;
+  text-shadow: 0 0 10px rgb(150 40 200 / 0.8), 0 0 22px rgb(200 30 90 / 0.55);
+  transform: rotate(var(--r));
+  animation: menacing-float 90ms steps(2) infinite;
+}
+.frontier-cine:is([data-phase='title'], [data-phase='exit']) .d4c-menacing { opacity: 1; transition: opacity 200ms; }
+@keyframes menacing-float {
+  0% { transform: rotate(var(--r)) translate(0, 0); }
+  50% { transform: rotate(var(--r)) translate(1.5px, -2px); }
+  100% { transform: rotate(var(--r)) translate(-1px, 1px); }
+}
+
+/* 1.15–3.30: title. All words are laid out from the start; reveals change only
+   opacity / transform / filter, so there is no layout shift. */
+.d4c-title {
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6vmin;
+  padding: 0 4vw;
+  opacity: 0;
+}
+.frontier-cine:is([data-phase='title'], [data-phase='exit']) .d4c-title { opacity: 1; }
+.d4c-title.is-hit { animation: d4c-micro 140ms steps(3) 1; }
+@keyframes d4c-micro { 0% { translate: -3px 2px; } 50% { translate: 3px -2px; } 100% { translate: 0 0; } }
+.d4c-line { display: flex; gap: 0.32em; font-size: clamp(40px, 10vw, 132px); line-height: 1.02; }
+.d4c-word {
+  display: inline-block;
+  font-family: 'Rye', 'Cinzel Decorative', 'Ruslan Display', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  background: linear-gradient(100deg, #ff85b3, #7ce0ff 52%, #ffe07d);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 4px #000;
+  paint-order: stroke fill;
+  opacity: 0;
+  transform: skewX(-8deg) scale(2.4) translateY(-15px) rotate(-4deg);
+  filter: blur(6px);
+  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 180ms cubic-bezier(0.22, 1, 0.36, 1), filter 180ms ease-out;
+}
+.d4c-word[data-on='true'] {
+  opacity: 1;
+  transform: skewX(-8deg);
+  filter: drop-shadow(0 6px 0 #090a14) drop-shadow(0 0 14px rgb(255 224 125 / 0.55));
+}
+.d4c-word[data-word='4'][data-on='true'] { filter: drop-shadow(0 6px 0 #090a14) drop-shadow(0 0 26px rgb(255 224 125 / 0.9)); }
+.d4c-shockwave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40vmin;
+  height: 40vmin;
+  margin: -20vmin 0 0 -20vmin;
+  border-radius: 50%;
+  border: 4px solid #ffe07d;
+  box-shadow: 0 0 30px #ffe07d, inset 0 0 20px #ffe07d;
+  opacity: 0;
+}
+.d4c-shockwave.is-hit { animation: d4c-shock 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes d4c-shock { from { opacity: 1; transform: scale(0.2); } to { opacity: 0; transform: scale(3.2); } }
+.d4c-goldflash { inset: 0; z-index: 6; background: radial-gradient(circle, rgb(255 240 181 / 0.65), transparent 60%); opacity: 0; }
+.d4c-goldflash.is-hit { animation: d4c-flash 220ms ease-out; }
+@keyframes d4c-flash { from { opacity: 1; } to { opacity: 0; } }
+
+/* Final reveal: fade the cinematic overlay itself, never clip or translate
+   the application root. This avoids the narrow dark strip / jump on exit. */
+.frontier-cine[data-phase='exit'] {
+  opacity: 0;
+  transition: opacity 690ms cubic-bezier(.22, 1, .36, 1);
+}
+.frontier-cine[data-phase='exit'] .d4c-title {
+  transform: translateY(-2vh) scale(.97);
+  transition: transform 690ms cubic-bezier(.22, 1, .36, 1);
+}
+.frontier-cine[data-phase='exit'] .d4c-menacing { opacity: 0; transition: opacity 500ms; }
+.d4c-rifts { inset: 0; z-index: 7; opacity: 0; }
+.d4c-rifts > span {
+  position: absolute;
+  top: -15%;
+  bottom: -15%;
+  width: 14vw;
+  background: linear-gradient(90deg, transparent, rgb(255 229 156 / .28), transparent);
+  filter: blur(12px);
+  transform: skewX(-10deg);
+}
+.d4c-rifts > span:nth-child(1) { left: 12%; }
+.d4c-rifts > span:nth-child(2) { left: 45%; }
+.d4c-rifts > span:nth-child(3) { left: 76%; }
+.frontier-cine[data-phase='exit'] .d4c-rifts {
+  opacity: 1;
+  animation: d4c-rifts-fade 690ms ease-out both;
+}
+@keyframes d4c-rifts-fade {
+  0% { opacity: 0; transform: scaleX(.8); }
+  35% { opacity: .75; }
+  100% { opacity: 0; transform: scaleX(1.35); }
+}
+
+/* Reduced motion: static title card, then crossfade. */
+.d4c-card { display: none; }
+.frontier-cine[data-state='card'] { background: var(--cine-wall, none) center / cover no-repeat, var(--cine-cosmic); }
+.frontier-cine[data-state='card'] > :not(.d4c-card, .d4c-skip, .d4c-play) { display: none; }
+.frontier-cine[data-state='card'] .d4c-card {
+  display: grid;
+  place-items: center;
+  inset: 0;
+  font: 400 clamp(44px, 12vw, 160px) / 1 'Rye', 'Cinzel Decorative', 'Ruslan Display', Georgia, serif;
+  color: #ffe07d;
+  -webkit-text-stroke: 3px #000;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 0 #090a14;
+  background: rgb(11 12 22 / 0.55);
+}
+
+/* «Пропустить» / «▶ Включить»: brass token with bevelled corners. */
+.frontier-cine > .d4c-brass {
+  z-index: 10;
+  pointer-events: auto;
+  padding: 10px 20px;
+  border: 0;
+  background: linear-gradient(180deg, #fff0b5, #e6bd65 45%, #a7792c);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px);
+  color: #241505;
+  font: 700 15px/1 'Playfair Display', Georgia, serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+.frontier-cine > .d4c-brass::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  clip-path: inherit;
+  border: 1px solid rgb(36 21 5 / 0.45);
+  pointer-events: none;
+}
+.frontier-cine > .d4c-skip { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+.frontier-cine > .d4c-play { left: 50%; top: 50%; translate: -50% -50%; padding: 16px 28px; font-size: 18px; }
+.d4c-brass:hover { filter: brightness(1.12) drop-shadow(0 0 8px #ffe07d); }
+.d4c-brass:focus-visible { outline: 2px solid #fff0b5; outline-offset: 3px; }
+
+/* Static, accessible presentation for reduced motion users. */
+@media (prefers-reduced-motion: reduce) {
+  .d4c-anime-wipe::before, .d4c-anime-wipe > span { animation: none !important; }
+  .frontier-cine:is([data-phase='title'], [data-phase='exit']) .d4c-threads > span {
+    animation: none !important;
+    opacity: .95;
+  }
+}
