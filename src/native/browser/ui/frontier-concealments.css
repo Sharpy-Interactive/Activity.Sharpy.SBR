@@ -1,0 +1,48 @@
+.frontier-hotspot {
+  position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 1px solid color-mix(in srgb, var(--frontier-gold) 50%, transparent); border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--bg-surface) 82%, var(--frontier-love)); color: var(--frontier-gold);
+  cursor: pointer; touch-action: none; user-select: none; opacity: 0.55;
+  transition: opacity var(--motion-duration-short), transform var(--motion-duration-short);
+}
+.frontier-hotspot:hover, .frontier-hotspot:focus-visible, .frontier-hotspot[data-stage]:not([data-stage='0']) { opacity: 1; }
+.frontier-hotspot:focus-visible { outline: 2px solid var(--frontier-gold); outline-offset: 2px; }
+.frontier-hotspot-ring {
+  position: absolute; inset: -4px; border-radius: inherit; pointer-events: none;
+  background: conic-gradient(var(--frontier-gold) calc(var(--progress, 0) * 360deg), transparent 0);
+  mask-image: radial-gradient(circle, transparent 0 17px, #000 18px); -webkit-mask-image: radial-gradient(circle, transparent 0 17px, #000 18px);
+}
+.frontier-hotspot-glyph { font-size: 17px; line-height: 1; pointer-events: none; }
+.frontier-hotspot--mandom[data-stage='hidden'] { opacity: 0; pointer-events: none; }
+.frontier-hotspot--mandom[data-stage='visible'] { animation: frontier-rewind 1.2s ease-out; }
+@keyframes frontier-rewind { from { transform: scale(0.4) rotate(-180deg); } to { transform: none; } }
+.frontier-hotspot--love { color: var(--frontier-love); }
+.frontier-hotspot--ball[data-stage='rolling'] .frontier-hotspot-glyph { transform: translateX(10px); transition: transform var(--motion-duration-short); }
+.frontier-tusk-nails { position: absolute; bottom: -8px; display: flex; gap: 3px; }
+.frontier-tusk-nails i { width: 5px; height: 8px; border-radius: 50% 50% 2px 2px; background: var(--text-tertiary); }
+.frontier-tusk-nails i[data-lit] { background: var(--frontier-bone); box-shadow: 0 0 6px var(--frontier-gold); }
+.frontier-hotspot--monsters { width: auto; height: auto; gap: 4px; padding: 5px 8px; border-radius: var(--radius-btn); display: flex; }
+.frontier-print { width: 22px; height: 22px; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--text-tertiary); cursor: pointer; }
+.frontier-print[data-lit] { color: var(--frontier-gold); }
+.frontier-ticket-stub { position: absolute; inset: 8px; border: 1px dashed var(--frontier-gold); border-radius: var(--radius-xs); pointer-events: none; }
+
+/* D4C cloth: sharp X-ray mask and a clip-path peel (no blur, no translate). */
+.frontier-hotspot--cloth { width: 56px; height: 56px; border-radius: var(--radius-sm); overflow: hidden; background: transparent; cursor: grab; }
+.frontier-hotspot--cloth:active { cursor: grabbing; }
+.frontier-cloth-xray {
+  position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; pointer-events: none;
+  -webkit-mask-image: radial-gradient(circle 26px at var(--xray-x, 50%) var(--xray-y, 50%), #000 0 55%, transparent 100%);
+  mask-image: radial-gradient(circle 26px at var(--xray-x, 50%) var(--xray-y, 50%), #000 0 55%, transparent 100%);
+  transition: opacity var(--motion-duration-medium);
+}
+.frontier-hotspot--cloth[data-near] .frontier-cloth-xray { opacity: 1; }
+.frontier-cloth-layer {
+  position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--frontier-love) 38%, var(--bg-surface)) 0 4px, color-mix(in srgb, var(--frontier-gold) 24%, var(--bg-surface)) 4px 8px);
+  clip-path: polygon(calc(var(--peel, 0) * 100%) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--peel, 0) * 100%));
+}
+.frontier-cloth-flap {
+  position: absolute; inset: 0; pointer-events: none; background: var(--frontier-gold); opacity: calc(var(--peel, 0) * 0.9);
+  clip-path: polygon(0 0, calc(var(--peel, 0) * 100%) 0, 0 calc(var(--peel, 0) * 100%));
+}
+

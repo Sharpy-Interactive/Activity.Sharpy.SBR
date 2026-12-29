@@ -1,0 +1,27 @@
+.frontier-signature-workspace { position: relative; margin-top: 8px; }
+.frontier-ink-area {
+  position: relative; isolation: isolate; margin: 8px 0 6px; border-radius: var(--radius-md, 5px);
+  border-bottom: 2px solid var(--frontier-paper-line, #866443); background: rgb(249 237 206 / .33);
+}
+.frontier-signature {
+  display: block; width: 100%; height: auto; aspect-ratio: 720 / 190;
+  touch-action: none; cursor: none; user-select: none; -webkit-user-select: none;
+}
+.frontier-signature:focus-visible { outline: 2px solid var(--frontier-ink-soft, #51352a); }
+.frontier-held-tool {
+  position: absolute; left: 0; top: 0; z-index: 2; display: block; width: 58px; height: 58px;
+  /* Align the visible pen over its drawing point: nudge northeast of pointer center. */
+  transform: translate(calc(-50% + 9px), calc(-50% - 9px)) rotate(45deg); transform-origin: center; pointer-events: none; filter: drop-shadow(2px 3px 2px rgb(78 47 40 / .45));
+}
+.frontier-ink-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.frontier-ink-hint { font: italic 13px/1.4 Georgia, serif; color: var(--frontier-ink-soft, #51352a); }
+.frontier-ink-clear {
+  flex: none; border: 1px solid var(--frontier-paper-line, #866443); border-radius: var(--radius-full, 20px); padding: 5px 14px;
+  background: transparent; color: var(--frontier-ink, #29170f); font: 600 13px Georgia, serif; cursor: pointer;
+}
+.frontier-ink-clear:hover { background: var(--state-layer-hover, rgb(41 23 15 / .08)); }
+.frontier-ink-clear:active { background: var(--state-layer-pressed, rgb(41 23 15 / .12)); }
+.frontier-ink-clear:focus-visible { outline: 2px solid var(--frontier-ink-soft, #51352a); outline-offset: 2px; }
+@media (pointer: coarse) {
+    .frontier-signature { cursor: auto; }
+}

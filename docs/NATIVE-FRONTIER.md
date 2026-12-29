@@ -16,3 +16,17 @@ No credentials, artwork, audio or user data belong in the repository.
 
 `SOURCE.json` inventories the canonical shared and native TypeScript files.
 Consumers verify the exact immutable revision and SHA-256 digests before build.
+
+## Native presentation modules
+
+`src/native/browser/ui/` contains the real React relic rendering, cloth,
+concealment gestures, magnet, signature ink geometry/pad, letter gestures,
+cinematic timeline and wallpaper controller. The signature pad receives
+localized labels; wallpaper URLs and preference reads are passed through its
+host interface. The components never access Sharpy sessions, persistence, the
+network, or actual game grants. A consumer supplies the enclosing palette
+and imports `frontier-concealments.css` before its host-specific stealth and
+positioning overrides; the relic and signature components import their own CSS.
+The native code is distinct from the sandboxed worker demo and is not included
+in the worker artifact. No artwork files, fonts, sound recordings or other
+third-party media have been copied to this repository.

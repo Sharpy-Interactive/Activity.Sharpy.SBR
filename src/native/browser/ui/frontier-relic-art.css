@@ -1,0 +1,100 @@
+.frontier-relic-art {
+  --relic-bone: #D9C7A3;
+  --relic-blood: #7A1C24;
+  --relic-bone-hi: color-mix(in srgb, var(--relic-bone) 55%, white);
+  --relic-bone-lo: color-mix(in srgb, var(--relic-bone) 60%, black);
+  --relic-ink: color-mix(in srgb, var(--relic-bone) 10%, black);
+  --relic-flesh-hi: color-mix(in srgb, var(--relic-blood) 55%, var(--relic-bone));
+  --relic-flesh-lo: color-mix(in srgb, var(--relic-blood) 75%, black);
+  --relic-cartilage: color-mix(in srgb, var(--relic-bone) 72%, var(--relic-blood));
+  --relic-glow: color-mix(in srgb, var(--relic-blood) 38%, var(--relic-bone));
+  display: block;
+  overflow: visible;
+  flex-shrink: 0;
+}
+
+.frontier-relic-art.is-locked {
+  filter: grayscale(1) contrast(0.9);
+  opacity: 0.5;
+}
+
+.frontier-relic-art .rl-s-hi { stop-color: var(--relic-bone-hi); }
+.frontier-relic-art .rl-s-mid { stop-color: var(--relic-bone); }
+.frontier-relic-art .rl-s-lo { stop-color: var(--relic-bone-lo); }
+.frontier-relic-art .rl-f-hi { stop-color: var(--relic-flesh-hi); }
+.frontier-relic-art .rl-f-lo { stop-color: var(--relic-flesh-lo); }
+.frontier-relic-art .rl-g-in { stop-color: var(--relic-glow); stop-opacity: 0.85; }
+.frontier-relic-art .rl-g-mid { stop-color: var(--relic-glow); stop-opacity: 0.35; }
+.frontier-relic-art .rl-g-out { stop-color: var(--relic-glow); stop-opacity: 0; }
+
+.frontier-relic-art .rl-hatch-line { stroke: var(--relic-ink); stroke-width: 0.55; opacity: 0.7; }
+
+.frontier-relic-art .rl-line {
+  stroke: var(--relic-ink);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.frontier-relic-art .rl-thin {
+  fill: none;
+  stroke: var(--relic-ink);
+  stroke-width: 0.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.8;
+}
+.frontier-relic-art .rl-crack {
+  fill: none;
+  stroke: var(--relic-ink);
+  stroke-width: 0.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.frontier-relic-art .rl-fibre {
+  fill: none;
+  stroke: var(--relic-flesh-lo);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+.frontier-relic-art .rl-vein {
+  fill: none;
+  stroke: var(--relic-blood);
+  stroke-width: 0.45;
+  stroke-linecap: round;
+  opacity: 0.65;
+}
+.frontier-relic-art .rl-ink { fill: var(--relic-ink); stroke: none; }
+.frontier-relic-art .rl-bone-flat { fill: var(--relic-bone); }
+.frontier-relic-art .rl-hi { fill: var(--relic-bone-hi); }
+.frontier-relic-art .rl-tube-ink { fill: none; stroke: var(--relic-ink); stroke-linecap: round; }
+.frontier-relic-art .rl-tube-flesh { fill: none; stroke: var(--relic-flesh-hi); stroke-linecap: round; }
+.frontier-relic-art .rl-tube-bone { fill: none; stroke: var(--relic-bone); stroke-linecap: round; }
+.frontier-relic-art .rl-tube-cart { fill: none; stroke: var(--relic-cartilage); stroke-linecap: round; }
+
+.frontier-relic-art .rl-blood { fill: var(--relic-blood); stroke: none; opacity: 0.88; }
+.frontier-relic-art .rl-blood-line {
+  fill: none;
+  stroke: var(--relic-blood);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+
+.frontier-relic-art .frontier-relic-haze {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: frontier-relic-haze-pulse 3.4s ease-in-out infinite;
+}
+
+@keyframes frontier-relic-haze-pulse {
+  0%, 100% { transform: scale(0.9); opacity: 0.55; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frontier-relic-art .frontier-relic-haze {
+    animation: none;
+    opacity: 0.8;
+  }
+}

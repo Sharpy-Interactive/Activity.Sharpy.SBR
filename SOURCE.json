@@ -1,11 +1,37 @@
 {
   "service": "activity-sbr",
-  "coreRevision": "639bc37b97e0772d92504b7fab772c704d496db6",
+  "coreRevision": "7aee3f7b1bb454396a74ac33da1e1b5444b99ee9",
   "files": {
     "src/discovery-physics.ts":
       "d3b2be56feb28f902cb70511bc98162be0be1ddfffdd1897bd4b1961e42a8491",
     "src/native/browser/frontier-slots.ts":
       "bcac5b14c0dd4f92d573a198a5eb29b5a95f39a2d310411a31e15c4c4c090d8d",
+    "src/native/browser/ui/cinematic-timeline.ts":
+      "16574e171e69bbdd67914f32866f17cd7876d24bf9ee7e2474d38db7d9c66c49",
+    "src/native/browser/ui/frontier-concealments.css":
+      "16cabe965f8113a1fea3446b9db503ec8694c459d1b98d7004e9b13bd7db8844",
+    "src/native/browser/ui/frontier-concealments.tsx":
+      "d5faf64bfcf478cd6e29dffc9f6d0e0f32fa8d214e55221cff58d989924f6128",
+    "src/native/browser/ui/frontier-dimension-cloth.tsx":
+      "0a2af4c8edbb94c96b920702eab12db7fad2b75bd4a28eda74b6eb4624b57451",
+    "src/native/browser/ui/frontier-letter-gestures.ts":
+      "fb7f69781ae76a4e5ab028bcb909578fef7d3fed851a32554b5f927c53771bb9",
+    "src/native/browser/ui/frontier-relic-art.css":
+      "eb706c993e8944c4843bdae11807f4112da578f5e9af90c12c57a60f5c5ec465",
+    "src/native/browser/ui/frontier-relic-art.tsx":
+      "eb3b6a3f1ca4cd7c5598b2c5196b2681a8dbaee7daa48ef782fcc21f56bcc52b",
+    "src/native/browser/ui/frontier-signature-geometry.ts":
+      "ba082b98310d9490d6626e15ef3148af22e85795b5ff9399c6b99cace690fe7c",
+    "src/native/browser/ui/frontier-signature-pad.css":
+      "83e181f72dfe8e82e55bf69bba6fcbce2fc208fb39794f3ede41d6eedeed42d2",
+    "src/native/browser/ui/frontier-signature-pad.tsx":
+      "54750b14a852fb0c03d348e6f3f48bf18ea918f1ce27e8e921f10a0bc11f4feb",
+    "src/native/browser/ui/frontier-types.ts":
+      "71e4bb4f78380d5f8a8e399b4ef9537143257250c6f232f2014228f0db419618",
+    "src/native/browser/ui/frontier-wallpaper.ts":
+      "ba4b7dfcb719e493fed12d5532b3fbc20b456ffcc555b296d8bcf762acccd577",
+    "src/native/browser/ui/use-corpse-magnet.ts":
+      "522bee14a214a99e0b131be72d6ee97f6ed7f5a810a95752cba9f741b8e0d3d4",
     "src/native/server/frontier-collectible-rules.ts":
       "c64e446863cbb80995404c8be5905ddabf6b688ef20524c32445d548ca0f9a6a",
     "src/native/server/frontier-race-audit.ts":
