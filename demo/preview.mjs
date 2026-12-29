@@ -1,3 +1,4 @@
+import manifest from './manifest.mjs';
 import { raceAchievements, localAchievementReader } from '/dist/demo/achievements.js';
 import { openRace, LocalRaceHost } from '/dist/demo/activity.js';
 const get = id => document.getElementById(id);
@@ -10,9 +11,7 @@ async function renderAchievements(){
 const start = get('start');
 const checkpoints = get('checkpoints');
 try {
-  const response = await fetch('/sharpy.activity.json');
-  if (!response.ok) throw new Error('manifest unavailable');
-  const activity = openRace(await response.json());
+  const activity = openRace(manifest);
   document.title=activity.getName('en');
   for(let i=0;i<9;i++){
     const button=document.createElement('button');

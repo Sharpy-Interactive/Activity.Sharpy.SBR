@@ -9,9 +9,10 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test tests/*.test.mjs",
+    "test": "npm run artifact && node --test tests/*.test.mjs",
     "demo": "npm run build && node demo/cli.mjs",
-    "preview": "npm run build && node demo/server.mjs"
+    "preview": "npm run artifact && node demo/server.mjs",
+    "artifact": "npm run build && node scripts/build-artifact.mjs"
   },
   "dependencies": {
     "@sharpichka/sdk": "0.4.0"

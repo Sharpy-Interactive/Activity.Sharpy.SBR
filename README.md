@@ -17,6 +17,10 @@ npm run preview
 
 Open http://127.0.0.1:4174 for the local interactive preview. Accept the contract, collect nine numbered demonstration checkpoints within 15 minutes, and watch the local race history. Clues become easier every 20 seconds. The mock host keeps state in memory only. The sample displays two achievement counters (first finish and three finishes) through a read-only SDK catalog. There are no external requests or permissions; the preview server binds only to localhost and serves a fixed file allowlist.
 
+## Immutable static package
+
+`npm run artifact` compiles the activity and generates `sharpy.activity.package.json`: the exact paths, media types, byte sizes and SHA-256 hashes of the checked-in browser assets. The generated `sdk/` modules are copied byte-for-byte from the pinned MIT SDK npm package; do not edit them. This package can be staged for separate artifact review on a compatible host. It cannot yet be launched from Sharpy. No build scripts or npm packages need to run on the platform server.
+
 ## Integration boundaries
 
 - `sharpy.activity.json`: strict localized manifest, validated with `sharpy.activities.openManifest()`. The example ID is deliberately different from the reserved built-in activity ID.
