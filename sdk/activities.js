@@ -1,3 +1,4 @@
+import { activityWorker } from './activity-worker.js';
 import { parseRuntimeNetwork } from './panel-wire.js';
 import { SDK_VERSION, exact, isSlug, localeText, record, utcTime } from './core.js';
 const ACTIVITY_MANIFEST_PATH = 'sharpy.activity.json';
@@ -6,7 +7,7 @@ function parseActivityManifest(input) {
     const value = record(input);
     if (!value || !exact(value, ['schemaVersion', 'id', 'name', 'description', 'sdkVersion',
         'entrypoint', 'views', 'requiresAccount', 'availability'], ['immersiveViews', 'network']) ||
-        value['schemaVersion'] !== 1 || value['sdkVersion'] !== SDK_VERSION || !isSlug(value['id']) || value['id'] === 'sbr' || value['id'] === 'all' ||
+        value['schemaVersion'] !== 1 || value['sdkVersion'] !== SDK_VERSION || !isSlug(value['id']) ||
         typeof value['requiresAccount'] !== 'boolean')
         return null;
     const name = localeText(value['name'], 100);
@@ -43,7 +44,8 @@ function parseActivityManifest(input) {
         entrypoint: path, views: allowedViews, ...(immersiveViews ? { immersiveViews } : {}),
         requiresAccount: value['requiresAccount'], availability, ...(network ? { network } : {}) };
 }
-function activityAvailable(manifest, account, now) {
+/** Pure availability calculation. Host policies and reserved IDs are separate. */
+export function isActivityAvailable(manifest, account, now = Date.now()) {
     if (manifest.requiresAccount && !account)
         return false;
     const availability = manifest.availability;
@@ -78,7 +80,7 @@ export class Activity {
     }
     getAvailability() { return { ...this.#manifest.availability }; }
     isAvailable(account, now = Date.now()) {
-        return activityAvailable(this.#manifest, account, now);
+        return isActivityAvailable(this.#manifest, account, now);
     }
     /** Exact v1 wire schema. Return a fresh copy; no class instance crosses the network. */
     toJSON() {
@@ -123,6 +125,8 @@ export class ActivityBuilder {
 }
 /** Google Apps-style service object, metadata only, not host privileges. */
 export class ActivitiesService {
+    worker = activityWorker;
+    isAvailable = isActivityAvailable;
     getManifestPath() { return ACTIVITY_MANIFEST_PATH; }
     openManifest(input) { return new Activity(input); }
     tryOpenManifest(input) {
@@ -136,3 +140,4 @@ export class ActivitiesService {
     newActivity(id) { return new ActivityBuilder(id); }
 }
 export const sharpy = Object.freeze({ activities: Object.freeze(new ActivitiesService()) });
+export { ACTIVITY_WORKER_RUNTIME, activityWorker, ActivityViewBuilder, ActivityWorkerApp, parseActivityWorkerRuntime, parseActivityHostMessage, parseActivityWorkerMessage } from './activity-worker.js';

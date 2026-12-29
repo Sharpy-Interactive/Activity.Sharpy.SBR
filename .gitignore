@@ -2,3 +2,6 @@ node_modules/
 .env
 .env.*
 *.log
+
+# Native rule builds are local test output, never included in the worker artifact.
+dist/src/native/

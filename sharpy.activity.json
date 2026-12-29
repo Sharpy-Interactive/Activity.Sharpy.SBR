@@ -14,7 +14,7 @@
     "be": "Лакальная гонка па кантрольных кропках і прыклад SDK актыўнасцей."
   },
   "sdkVersion": "1",
-  "entrypoint": "dist/demo/activity.js",
+  "entrypoint": "dist/worker/activity.js",
   "views": [
     "overview",
     "contract"

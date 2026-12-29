@@ -2,17 +2,33 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { Worker } from 'node:worker_threads';
+import { sharpy } from '@sharpichka/sdk/activities';
 import manifestModule from '../demo/manifest.mjs';
 const read=path=>readFile(new URL('../'+path,import.meta.url));
-test('artifact inventory binds every static file, exact SDK modules and validated manifest',async()=>{
+test('artifact inventory binds exactly the single classic SDK worker and inert descriptor',async()=>{
  const inventory=JSON.parse(await read('sharpy.activity.package.json'));
  const manifest=JSON.parse(await read('sharpy.activity.json'));
- assert.equal(inventory.entrypoint,manifest.entrypoint);
- assert.equal(inventory.document,'demo/index.html');
- assert.deepEqual(manifestModule.network,{images:[],media:[],http:[]});
- assert.equal(manifestModule.id,manifest.id);
- assert.equal(inventory.files.length,14);
- const distinct=new Set();
- for(const file of inventory.files){assert(!distinct.has(file.path));distinct.add(file.path);const bytes=await read(file.path);assert.equal(file.size,bytes.length);assert.equal(file.sha256,createHash('sha256').update(bytes).digest('hex'));if(file.path.startsWith('sdk/'))assert.deepEqual(bytes,await read('node_modules/@sharpichka/sdk/dist/'+file.path.slice(4)));}
+ assert.equal(inventory.entrypoint,manifest.entrypoint);assert.equal(inventory.document,'worker/document.html');assert.deepEqual(inventory.runtime,sharpy.activities.worker.runtime);
+ assert.deepEqual(manifestModule.network,{images:[],media:[],http:[]});assert.equal(manifestModule.id,manifest.id);
+ assert.deepEqual(inventory.files.map(file=>file.path),['dist/worker/activity.js','worker/document.html']);
+ for(const file of inventory.files){const bytes=await read(file.path);assert.equal(file.size,bytes.length);assert.equal(file.sha256,createHash('sha256').update(bytes).digest('hex'));}
+ for(const name of ['activities','activity-worker','achievements','core','panel-wire','panel-scopes'])assert.deepEqual(await read('sdk/'+name+'.js'),await read('node_modules/@sharpichka/sdk/dist/'+name+'.js'));
+ const worker=(await read(inventory.entrypoint)).toString();assert(!worker.includes('src/native/server/'));assert(!worker.includes('/tmp/'));assert(!worker.includes('sdk-050-activity-worker'));assert(!/\bimport\s*\(/.test(worker));
  assert(!/fetch\s*\(/.test((await read('demo/preview.mjs')).toString()));
+});
+test('actual bundled Worker runs local race and achievements through exact SDK protocol',async()=>{
+ // A deterministic Node worker transport mock; production browser CSP is
+ // separately checked in the Core browser harness, not emulated by this test.
+ const thread=new Worker(new URL('./worker-thread-fixture.mjs',import.meta.url));
+ let last=null;const waiters=new Set();thread.on('message',message=>{last=message;for(const waiter of waiters)waiter();});
+ const wait=predicate=>new Promise((resolve,reject)=>{let timer;const check=()=>{if(last&&predicate(last)){clearTimeout(timer);waiters.delete(check);resolve(last);}};waiters.add(check);timer=setTimeout(()=>{waiters.delete(check);reject(Error('worker render timeout'));},4000);check();});
+ const text=node=>node.type==='stack'||node.type==='row'?node.children.flatMap(text):node.type==='text'||node.type==='heading'?[node.text]:[];
+ const has=value=>message=>message.kind==='render'&&text(message.view).some(line=>line.includes(value));
+ try{
+  thread.postMessage({kind:'init',context:{activityId:'frontier-race-example',view:'overview'}});await wait(has('Frontier race'));
+  thread.postMessage({kind:'event',id:'start',action:'press'});await wait(has('running · 0/9'));
+  for(let i=0;i<9;i++){thread.postMessage({kind:'event',id:'checkpoint-'+i,action:'press'});await wait(has(`${i+1}/9 checkpoints`));}
+  await wait(has('First finish: 1/1'));assert(has('Three finishes: 1/3')(last));
+ }finally{await thread.terminate();}
 });

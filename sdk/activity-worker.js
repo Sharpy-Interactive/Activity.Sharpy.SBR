@@ -1,0 +1,163 @@
+import { copyJson, exact, isSlug, record } from './core.js';
+import { parseRuntimeView } from './panel-wire.js';
+export const ACTIVITY_WORKER_RUNTIME = Object.freeze({ kind: 'hosted-worker-v1' });
+export function parseActivityWorkerRuntime(value) {
+    const marker = record(value);
+    return marker && exact(marker, ['kind']) && marker['kind'] === ACTIVITY_WORKER_RUNTIME.kind ? ACTIVITY_WORKER_RUNTIME : null;
+}
+const buttonId = /^[a-zA-Z0-9_-]{1,64}$/;
+function isButtonId(value) {
+    return typeof value === 'string' && buttonId.test(value) && !/\s/.test(value);
+}
+function copyMessage(value) {
+    try {
+        return record(copyJson(value));
+    }
+    catch {
+        return null;
+    }
+}
+export function parseActivityHostMessage(value) {
+    const message = copyMessage(value);
+    if (!message)
+        return null;
+    if (message['kind'] === 'init' && exact(message, ['kind', 'context'])) {
+        const context = record(message['context']);
+        if (!context || !exact(context, ['activityId', 'view']) || !isSlug(context['activityId']) || !isSlug(context['view']))
+            return null;
+        return { kind: 'init', context: Object.freeze({ activityId: context['activityId'], view: context['view'] }) };
+    }
+    if (message['kind'] === 'event' && exact(message, ['kind', 'id', 'action']) && message['action'] === 'press' && isButtonId(message['id'])) {
+        return { kind: 'event', id: message['id'], action: 'press' };
+    }
+    return null;
+}
+function isActivityNode(node) {
+    if (node.type === 'image' || node.type === 'media')
+        return false;
+    return node.type === 'stack' || node.type === 'row' ? node.children.every(isActivityNode) : true;
+}
+/** Reuse the reviewed bounded view parser with an empty network policy.
+ * No request, scope, image, media or arbitrary executable messages. */
+export function parseActivityWorkerMessage(value) {
+    const message = copyMessage(value);
+    if (!message || !exact(message, ['kind', 'view']) || message['kind'] !== 'render')
+        return null;
+    const node = parseRuntimeView(message['view'], { images: [], media: [], http: [] });
+    return node && isActivityNode(node) ? { kind: 'render', view: node } : null;
+}
+export class ActivityViewBuilder {
+    #layout;
+    #children = [];
+    constructor(layout = 'stack') {
+        if (layout !== 'stack' && layout !== 'row')
+            throw new TypeError('invalid_activity_layout');
+        this.#layout = layout;
+    }
+    addHeading(text) { return this.addNode({ type: 'heading', text }); }
+    addText(text) { return this.addNode({ type: 'text', text }); }
+    addButton(id, label, disabled = false) {
+        return this.addNode({ type: 'button', id, label, ...(disabled ? { disabled } : {}) });
+    }
+    addNode(node) {
+        const message = parseActivityWorkerMessage({ kind: 'render', view: node instanceof ActivityViewBuilder ? node.build() : node });
+        if (!message)
+            throw new Error('invalid_activity_view');
+        if (this.#children.length >= 16)
+            throw new Error('activity_view_child_limit');
+        this.#children.push(message.view);
+        return this;
+    }
+    build() {
+        const message = parseActivityWorkerMessage({ kind: 'render', view: { type: this.#layout, children: this.#children } });
+        if (!message)
+            throw new Error('invalid_activity_view');
+        return message.view;
+    }
+}
+/** Install only within a host-admitted worker transport. No credentials,
+ * DOM access, network transport or entitlement methods are provided here. */
+export class ActivityWorkerApp {
+    #port;
+    #options;
+    #context = null;
+    #buttons = new Set();
+    #closed = false;
+    #handling = false;
+    constructor(port, options) {
+        if (port.onmessage !== null)
+            throw new Error('activity_transport_in_use');
+        if (typeof options.onInit !== 'function')
+            throw new TypeError('activity_init_required');
+        this.#port = port;
+        this.#options = { ...options };
+        port.onmessage = this.#receive;
+        Object.freeze(this);
+    }
+    getContext() { return this.#closed ? null : this.#context; }
+    render(view) {
+        if (!this.#context || this.#closed)
+            throw new Error('activity_not_initialized');
+        const message = parseActivityWorkerMessage({ kind: 'render', view: view instanceof ActivityViewBuilder ? view.build() : view });
+        if (!message)
+            throw new Error('invalid_activity_view');
+        const buttons = new Set();
+        function visit(node) {
+            if (node.type === 'button' && !node.disabled)
+                buttons.add(node.id);
+            else if (node.type === 'stack' || node.type === 'row')
+                node.children.forEach(visit);
+        }
+        visit(message.view);
+        this.#port.postMessage(message);
+        this.#buttons = buttons;
+        return this;
+    }
+    close() {
+        if (this.#closed)
+            return;
+        this.#closed = true;
+        this.#context = null;
+        this.#buttons.clear();
+        if (this.#port.onmessage === this.#receive)
+            this.#port.onmessage = null;
+    }
+    #fail(error) {
+        this.close();
+        this.#options.onError?.(error);
+    }
+    #invoke(callback) {
+        this.#handling = true;
+        try {
+            void Promise.resolve(callback()).then(() => { this.#handling = false; }, () => this.#fail(new Error('activity_callback_failed')));
+        }
+        catch {
+            this.#fail(new Error('activity_callback_failed'));
+        }
+    }
+    #receive = (event) => {
+        if (this.#closed)
+            return;
+        const message = parseActivityHostMessage(event.data);
+        if (!message)
+            return this.#fail(new Error('invalid_activity_host_message'));
+        if (message.kind === 'init') {
+            if (this.#context)
+                return this.#fail(new Error('duplicate_activity_init'));
+            this.#context = message.context;
+            this.#invoke(() => this.#options.onInit(message.context, this));
+            return;
+        }
+        if (!this.#context)
+            return this.#fail(new Error('activity_not_initialized'));
+        // Ignore stale/disabled buttons and concurrent presses rather than queue
+        // unbounded callbacks. Host-side admission and limits remain authoritative.
+        if (!this.#handling && this.#buttons.has(message.id))
+            this.#invoke(() => this.#options.onPress?.(message.id, this));
+    };
+}
+export const activityWorker = Object.freeze({
+    runtime: ACTIVITY_WORKER_RUNTIME,
+    view: (layout = 'stack') => new ActivityViewBuilder(layout),
+    createApp: (port, options) => new ActivityWorkerApp(port, options),
+});

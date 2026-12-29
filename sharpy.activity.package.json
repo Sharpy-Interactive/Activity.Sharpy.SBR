@@ -1,91 +1,22 @@
 {
   "schemaVersion": 1,
-  "document": "demo/index.html",
-  "entrypoint": "dist/demo/activity.js",
+  "document": "worker/document.html",
+  "entrypoint": "dist/worker/activity.js",
+  "runtime": {
+    "kind": "hosted-worker-v1"
+  },
   "files": [
     {
-      "path": "demo/index.html",
+      "path": "dist/worker/activity.js",
+      "mime": "text/javascript",
+      "size": 36217,
+      "sha256": "ab2853bfbbcd2af8d9d967b86d27efd1a5de7cd7ac89be92518fca8bfff630ce"
+    },
+    {
+      "path": "worker/document.html",
       "mime": "text/html",
-      "size": 1250,
-      "sha256": "b82e1c14692f8d1af1c5df27f904d24b0bde12917114ff1d526d50cdf9468909"
-    },
-    {
-      "path": "demo/manifest.mjs",
-      "mime": "text/javascript",
-      "size": 935,
-      "sha256": "983a8ec6f6fb6a9e50619709dd19730d26a55cd9483ee2ec457b85498f322d59"
-    },
-    {
-      "path": "demo/preview.mjs",
-      "mime": "text/javascript",
-      "size": 2292,
-      "sha256": "d5eec92f0b6c18e976266119fe054e251cdf73dc37e2f62cb13e1aa75e87c972"
-    },
-    {
-      "path": "demo/style.css",
-      "mime": "text/css",
-      "size": 1358,
-      "sha256": "3b50e8fa620cfa73bd3a6d39cdef2f5544d8c7683fe28177204b1c1c454d036c"
-    },
-    {
-      "path": "dist/demo/achievements.js",
-      "mime": "text/javascript",
-      "size": 1397,
-      "sha256": "4971b8c8b84f7bf35e3483ff39d85e24e2ea4b751ea7c2726b05722cb6866ae4"
-    },
-    {
-      "path": "dist/demo/activity.js",
-      "mime": "text/javascript",
-      "size": 1358,
-      "sha256": "3bc065118f994e0b13e4449c04c2960ac4bf0d994b6a9e6f8892b089c5ab228e"
-    },
-    {
-      "path": "dist/src/race-rules.js",
-      "mime": "text/javascript",
-      "size": 777,
-      "sha256": "802a03dcbbf9174ce6ce9932a5fee78a0898935f095a3284c41d0f01f19dde8d"
-    },
-    {
-      "path": "dist/src/race-time.js",
-      "mime": "text/javascript",
-      "size": 702,
-      "sha256": "fee1dae67cac5917203304201a2f66c1d09ac3a02613c4154eeb835947aec45e"
-    },
-    {
-      "path": "dist/src/race.js",
-      "mime": "text/javascript",
-      "size": 1996,
-      "sha256": "dc3ba3e73061a803b00b82e74c62d2b60a3430b86f50d6b11ca4607069212586"
-    },
-    {
-      "path": "sdk/achievements.js",
-      "mime": "text/javascript",
-      "size": 7929,
-      "sha256": "7befe5d56e7c1145977543504d58748e4b8b9c8eb0665e3a097cbaf37d03015b"
-    },
-    {
-      "path": "sdk/activities.js",
-      "mime": "text/javascript",
-      "size": 6951,
-      "sha256": "da5d7430c7bd365b78529c416ea69f298c4b9d278d0eb5ac8d08b3d92c72c630"
-    },
-    {
-      "path": "sdk/core.js",
-      "mime": "text/javascript",
-      "size": 4229,
-      "sha256": "8482e1d4d36ade2c7ee821b898a490419eeaccb0d8c4caadb3c6053eed81e289"
-    },
-    {
-      "path": "sdk/panel-scopes.js",
-      "mime": "text/javascript",
-      "size": 731,
-      "sha256": "dfc7e15cb616fc134fdd4721670f7457e25430945b28fb5de43c11e79857b478"
-    },
-    {
-      "path": "sdk/panel-wire.js",
-      "mime": "text/javascript",
-      "size": 8794,
-      "sha256": "db12063b7c35a17f095a213d498af0383df08c4e70342a601a7955db0221fd7a"
+      "size": 224,
+      "sha256": "cb706de3120efdad12a9799dec4ada284853ca316f3e9e6607cbadb893269c9d"
     }
   ]
 }

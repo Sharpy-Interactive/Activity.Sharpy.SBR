@@ -1,6 +1,6 @@
 {
   "name": "sharpy-frontier-race-example",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -8,16 +8,17 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.worker.json",
     "test": "npm run artifact && node --test tests/*.test.mjs",
     "demo": "npm run build && node demo/cli.mjs",
     "preview": "npm run artifact && node demo/server.mjs",
     "artifact": "npm run build && node scripts/build-artifact.mjs"
   },
   "dependencies": {
-    "@sharpichka/sdk": "0.4.0"
+    "@sharpichka/sdk": "0.5.0"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "typescript": "5.9.3"
   }
 }

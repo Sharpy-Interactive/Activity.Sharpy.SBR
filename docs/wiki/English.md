@@ -32,11 +32,13 @@ This is not the native SBR. Sharpy's native SBR uses its own authenticated route
 | `demo/activity.ts`, `demo/achievements.ts` | In-memory race host, manifest open adapter and read-only achievement counter catalog. |
 | `demo/index.html`, `demo/style.css`, `demo/preview.mjs` | Local interactive UI, no backend credentials. |
 | `demo/server.mjs` | Localhost static preview with a bounded file allowlist and restrictive CSP. |
-| `dist/demo/activity.js` | Compiled manifest entrypoint, committed with corresponding build. |
+| `worker/activity.ts`, `dist/worker/activity.js` | Single bundled classic SDK worker and compiled manifest entrypoint. |
+| `src/native/` | Published pure native rules, excluded from Worker bundle. |
+| `dist/demo/activity.js` | Separate local preview adapter. |
 | `tests/` | Node regression tests. |
 | `SOURCE.json` | Source snapshot inventory for the generic shared helpers. |
 
-Check out an exact Git commit when reproducing a build. Run `npm ci` to install the versions in the lockfile. `npm run build` compiles the source; `npm run artifact` also regenerates the exact browser inventory and generated modules. Commit these assets together. A compatible artifact staging API reviews the bytes separately; still no launch permission. Never execute arbitrary repository scripts on the platform server.
+Check out an exact Git commit when reproducing a build. Run `npm ci` to install the versions in the lockfile. `npm run build` compiles the source; `npm run artifact` also regenerates the exact browser inventory and generated modules. Commit these assets together. A compatible artifact staging API reviews the bytes separately. The optional sealed admin Worker preview executes the exact approved bundle in a trusted opaque-origin sandbox; public launch remains blocked. Never execute arbitrary repository scripts on the platform server.
 
 ## Manifest and SDK
 
@@ -57,9 +59,9 @@ console.log(activity.isAvailable(false));
 
 `sharpy.activities.newActivity(id)` returns a fluent builder (`setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setRequiresAccount`, `setPermanent` or `setSeasonal`, `build`). `openManifest()` validates existing JSON without launching its entrypoint. `tryOpenManifest()` returns null on invalid metadata. `toJSON()` returns a copy.
 
-### Achievements and network declarations (SDK 0.4.0)
+### Achievements and network declarations (SDK 0.5.0)
 
-This example pins the publicly available `@sharpichka/sdk@0.4.0`. Its local preview demonstrates these APIs without connecting to the production runtime. Consult the lockfile for the exact installed version.
+This example pins the publicly available `@sharpichka/sdk@0.5.0`. Its local preview demonstrates these APIs without connecting to the production runtime. Consult the lockfile for the exact installed version.
 
 ```ts
 import { sharpy } from '@sharpichka/sdk/achievements';
@@ -82,13 +84,43 @@ console.log(await reader.isUnlocked('first-race'));
 
 The read adapter is not an issuer. `connectHost()` is for trusted adapters; mutations need the host's independent authorization, operation IDs and idempotent persistence. Reaching a local threshold does not automatically award any platform achievement.
 
-Activity SDK 0.4 declares optional `network` matching Panels: `images`, `media`, and `http` entries with exact `url` and allowed `methods` (`GET`, `POST`). The default is no network. Use `builder.setNetwork({images: [], media: [], http: []})`; `activity.getNetwork()` returns a defensive copy. Example manifest fragment:
+Activity SDK 0.5 declares optional `network` matching Panels: `images`, `media`, and `http` entries with exact `url` and allowed `methods` (`GET`, `POST`). The default is no network. Use `builder.setNetwork({images: [], media: [], http: []})`; `activity.getNetwork()` returns a defensive copy. Example manifest fragment:
 
 ```json
 {"network":{"images":[],"media":[],"http":[]}}
 ```
 
-A compatible host must separately validate and review exact HTTPS URLs and method categories. The declaration itself never authorizes fetch, scripts, media, or access to user data. The imported activity runtime remains disabled.
+A compatible host must separately validate and review exact HTTPS URLs and method categories. The declaration itself never authorizes fetch, scripts, media, or access to user data. The public activity runtime remains disabled; the optional admin Worker preview admits only empty network declarations.
+
+## Worker contract (SDK 0.5)
+
+The runtime marker is in `sharpy.activity.package.json`, not the v1 activity manifest. Build a single classic Worker and review its exact bundle. The host passes only the activity ID and declared view; render a bounded tree, receive button presses, and never rely on client state for platform rewards.
+
+```ts
+import { sharpy, type ActivityWorkerTransport } from '@sharpichka/sdk/activities';
+
+// Inside a dedicated worker, adapt the two standard transport primitives.
+const scope = self as unknown as {
+  postMessage(data: unknown): void;
+  addEventListener(kind: 'message', listener: (event: { data: unknown }) => void): void;
+};
+const port: ActivityWorkerTransport = {
+  postMessage: message => scope.postMessage(message),
+  onmessage: null,
+};
+scope.addEventListener('message', event => port.onmessage?.(event));
+const worker = sharpy.activities.worker;
+worker.createApp(port, {
+  onInit(context, app) {
+    app.render(worker.view().addHeading(context.activityId).addButton('start', 'Start'));
+  },
+  onPress(id, app) {
+    if (id === 'start') app.render(worker.view().addText('Local demo started'));
+  },
+});
+```
+
+This is a portable structural transport wrapper for a dedicated Worker, as used in `worker/activity.ts`. Use `npm run artifact` to generate the marker, exact SHA-256 inventory, and bundled entrypoint. No import graph or runtime HTTP is admitted.
 
 ## Import metadata into Sharpy
 
@@ -96,13 +128,13 @@ A compatible host must separately validate and review exact HTTPS URLs and metho
 2. A Sharpy operator must add `Sharpy-Interactive/Activity.Sharpy.SBR` to the server-side `SHARPY_ACTIVITY_GITHUB_REPOSITORIES` allowed-repository configuration. Repository names outside this organization are not currently admitted. Public repositories need no private credential; private import, when configured, uses a restricted server-side `SHARPY_ACTIVITY_GITHUB_TOKEN`, never a browser token.
 3. Open Admin → Activities → Import repository. Unlock authorized super access, select the configured repository and paste the full SHA. Click **Import metadata**.
 4. Check the draft's immutable repository/commit, manifest SHA-256, Git blob of the entrypoint, localization, account requirement and views. Enter a review reason and choose **Approve metadata** or **Reject**.
-5. A successfully reviewed version still says **Runtime blocked**. No repository code is executed. On compatible staging-enabled hosts a separately reviewed static package can be admitted, but cannot yet run. The native bundled SBR remains available through its pre-existing launcher when its normal conditions allow.
+5. A successfully reviewed metadata version still says **Runtime blocked**. On a compatible host, open **Check package status → Stage and verify files**, inspect the two-file artifact digest, then separately approve it with a reason. If `SHARPY_ACTIVITY_WORKER_PREVIEW_ENABLED=true` is explicitly configured, an authorized administrator can choose **Isolated preview** in a browser with verified isolation. Static HTML is never executed; this runs only the exact reviewed Worker. No public activation or production progress grants exist. The native bundled SBR remains available through its pre-existing launcher when its normal conditions allow.
 
 If the repository does not appear, ask the operator to check the allowlist. If the SHA is rejected, confirm the commit exists in that repository and the manifest and entrypoint are ordinary files at that exact revision. If GitHub is unavailable or rate-limited, retry later; the importer fails closed. A reviewed metadata item is not an entitlement to publish or run unreviewed content.
 
-## Next: isolated executable activities (design, not available yet)
+## Isolated Worker preview and remaining public runtime
 
-The safe next milestone is importing a reviewed immutable **static browser artifact** from the exact commit, not a server-side clone or `npm install`. Until the full admission and isolation pipeline is implemented, runtime remains unavailable. See the [runtime design](Runtime-design.md).
+The sealed admin preview is implemented as an optional compatibility-gated path, not a public launch. The worker app uses `sharpy.activities.worker.createApp` and declarative host render nodes; network, raw DOM and production entitlement requests are denied. A complete public activity lifecycle and trusted progress adapter remain future work. See the [runtime design](Runtime-design.md).
 
 ## Testing and license
 

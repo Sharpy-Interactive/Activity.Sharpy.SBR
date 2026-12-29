@@ -2,7 +2,7 @@
 
 [Русский](Runtime-design-ru.md) · [Guide](English.md)
 
-**Status: not implemented.** The current Git importer verifies metadata; the native SBR does not depend on it. Do not equate metadata approval with execution approval.
+**Status: staging, artifact review and sealed admin Worker preview are implemented in compatible API/Core changes, disabled by default.** Public activation, a network broker, generic site overlays and authoritative progress are not ready. The native SBR is independent. Metadata approval is not execution approval.
 
 ## Admission and lifecycle
 
