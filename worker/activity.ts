@@ -1,4 +1,4 @@
-import { sharpy, type ActivityWorkerApp, type ActivityWorkerTransport } from '@sharpichka/sdk/activities';
+import activityWorker, { type ActivityWorkerApp, type ActivityWorkerTransport } from '@sharpichka/sdk/activity-worker';
 import { localAchievementReader } from '../demo/achievements.js';
 import { LocalRaceHost } from '../demo/activity.js';
 
@@ -8,7 +8,7 @@ type WorkerScope={postMessage(message:unknown):void;addEventListener(kind:'messa
 const scope=self as unknown as WorkerScope;
 const transport:ActivityWorkerTransport={postMessage:message=>scope.postMessage(message),onmessage:null};
 scope.addEventListener('message',event=>transport.onmessage?.(event));
-const worker=sharpy.activities.worker;
+const worker=activityWorker;
 const host=new LocalRaceHost();
 const achievements=localAchievementReader(()=>host.readCompletedRaceTimes());
 let timer:ReturnType<typeof setInterval>|undefined;

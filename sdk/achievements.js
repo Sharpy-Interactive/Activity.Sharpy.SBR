@@ -292,7 +292,7 @@ export function connectScopedAchievementHost(adapter) {
         revoke: (id, subject, evidence, operationId) => changeAward('achievements:revoke', 'revoke', id, subject, evidence, operationId),
     });
 }
-export const achievements = Object.freeze({
+const achievements = Object.freeze({
     define: defineAchievement,
     newAchievement: (id) => new AchievementBuilder(id),
     catalog: createAchievementCatalog,
@@ -300,5 +300,5 @@ export const achievements = Object.freeze({
     scopes: ACHIEVEMENT_SCOPES,
     connectHost: connectScopedAchievementHost,
 });
-export const sharpy = Object.freeze({ achievements });
 export { ACHIEVEMENT_SCOPES } from './activity-scopes.js';
+export default achievements;

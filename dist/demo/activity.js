@@ -1,8 +1,8 @@
-import { sharpy } from '@sharpichka/sdk/activities';
+import activities from '@sharpichka/sdk/activities';
 import { RaceSession, CHECKPOINT_COUNT } from '../src/race.js';
 import { formatClock, formatFrontierDuration } from '../src/race-time.js';
 export function openRace(manifest) {
-    return sharpy.activities.openManifest(manifest);
+    return activities.openManifest(manifest);
 }
 export class LocalRaceHost {
     #session = new RaceSession();

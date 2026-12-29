@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { sharpy } from '@sharpichka/sdk/activities';
+import activities from '@sharpichka/sdk/activities';
+import activityWorker from '@sharpichka/sdk/activity-worker';
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
 
@@ -8,10 +9,10 @@ const read = path => readFile(new URL('../' + path, import.meta.url));
 const write = (path, data) => writeFile(new URL('../' + path, import.meta.url), data);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const metadata = JSON.parse(await read('sharpy.activity.json'));
-const activity = sharpy.activities.openManifest(metadata);
+const activity = activities.openManifest(metadata);
 const sdk = JSON.parse(await read('node_modules/@sharpichka/sdk/package.json'));
 const lock = JSON.parse(await read('package-lock.json'));
-if (sdk.version !== '0.6.0' || lock.packages['node_modules/@sharpichka/sdk'].version !== sdk.version) throw Error('SDK dependency must match the pinned registry release');
+if (sdk.version !== '0.7.0' || lock.packages['node_modules/@sharpichka/sdk'].version !== sdk.version) throw Error('SDK dependency must match the pinned registry release');
 const sdkFiles = ['activities','activity-scopes','activity-worker','achievements','core','panel-wire','panel-scopes'];
 await mkdir(new URL('../sdk/',import.meta.url), {recursive:true});
 // Generated browser modules come from the pinned SDK package, not copied
@@ -29,5 +30,5 @@ const paths = [['dist/worker/activity.js','text/javascript'],['worker/document.h
 const files=[];
 for(const [path,mime] of paths){const bytes=await read(path);files.push({path,mime,size:bytes.length,sha256:digest(bytes)});}
 if(!files.some(file=>file.path===activity.getEntrypoint())||files.length>32||files.some(file=>file.size>262144)||files.reduce((sum,file)=>sum+file.size,0)>4194304)throw Error('artifact bounds exceeded');
-await write('sharpy.activity.package.json',JSON.stringify({schemaVersion:1,document:'worker/document.html',entrypoint:activity.getEntrypoint(),runtime:sharpy.activities.worker.runtime,files},null,2)+'\n');
+await write('sharpy.activity.package.json',JSON.stringify({schemaVersion:1,document:'worker/document.html',entrypoint:activity.getEntrypoint(),runtime:activityWorker.runtime,files},null,2)+'\n');
 console.log(`Artifact: ${files.length} files, ${files.reduce((sum,file)=>sum+file.size,0)} bytes. Staging metadata only.`);

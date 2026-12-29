@@ -1,13 +1,13 @@
-import { sharpy } from '@sharpichka/sdk/achievements';
-const firstRace = sharpy.achievements.newAchievement('first-race')
+import achievements from '@sharpichka/sdk/achievements';
+const firstRace = achievements.newAchievement('first-race')
     .title({ en: 'First finish', ru: 'Первый финиш' })
     .description({ en: 'Complete one local race', ru: 'Завершите один локальный забег' })
     .counter(1).build();
-const veteran = sharpy.achievements.newAchievement('three-races')
+const veteran = achievements.newAchievement('three-races')
     .title({ en: 'Experienced racer', ru: 'Опытный гонщик' })
     .description({ en: 'Complete three local races', ru: 'Завершите три локальных забега' })
     .counter(3).build();
-export const raceAchievements = sharpy.achievements.catalog([firstRace, veteran]);
+export const raceAchievements = achievements.catalog([firstRace, veteran]);
 /** In-memory demonstration of a host adapter. It has no production identity
  * or grants. In production, the approved host supplies authenticated state. */
 export function localAchievementReader(readCompletedRaceTimes) {

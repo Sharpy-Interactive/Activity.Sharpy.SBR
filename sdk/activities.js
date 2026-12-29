@@ -1,6 +1,5 @@
 import { ACTIVITY_SCOPES, SENSITIVE_ACTIVITY_SCOPES, effectiveActivityScopes, parseActivityScopes, parseActivityScopeJustifications } from './activity-scopes.js';
 import { defineActivityAchievement } from './achievements.js';
-import { activityWorker } from './activity-worker.js';
 import { parseRuntimeNetwork } from './panel-wire.js';
 import { SDK_VERSION, exact, isSlug, localeText, record, utcTime } from './core.js';
 const ACTIVITY_MANIFEST_PATH = 'sharpy.activity.json';
@@ -208,7 +207,6 @@ export class ActivityBuilder {
 }
 /** Google Apps-style service object, metadata only, not host privileges. */
 export class ActivitiesService {
-    worker = activityWorker;
     scopes = ACTIVITY_SCOPES;
     sensitiveScopes = SENSITIVE_ACTIVITY_SCOPES;
     getEffectiveScopes = effectiveActivityScopes;
@@ -227,7 +225,6 @@ export class ActivitiesService {
     readReviewedLegacyManifest = readReviewedLegacyManifest;
     newActivity(id) { return new ActivityBuilder(id); }
 }
-export const sharpy = Object.freeze({ activities: Object.freeze(new ActivitiesService()) });
-export { ACTIVITY_WORKER_RUNTIME, activityWorker, ActivityViewBuilder, ActivityWorkerApp, parseActivityWorkerRuntime, parseActivityHostMessage, parseActivityWorkerMessage } from './activity-worker.js';
+export default Object.freeze(new ActivitiesService());
 export { ACTIVITY_SCOPES, ACTIVITY_LAUNCH_SCOPES, ACHIEVEMENT_SCOPES, SENSITIVE_ACTIVITY_SCOPES, effectiveActivityScopes, parseActivityScopes, parseActivityScopeJustifications } from './activity-scopes.js';
 export { isActivityAchievementIcon } from './achievements.js';

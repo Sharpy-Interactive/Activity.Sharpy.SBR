@@ -1,7 +1,6 @@
 "use strict";
 (() => {
   // node_modules/@sharpichka/sdk/dist/core.js
-  var SDK_VERSION = "1";
   var LOCALES = ["ru", "en", "uk", "be"];
   var SLUG = /^[a-z][a-z0-9-]{0,63}$/;
   function isSlug(value) {
@@ -27,14 +26,6 @@
   }
   function boundedText(value, maximum, minimum = 0) {
     return typeof value === "string" && value.length >= minimum && value.length <= maximum;
-  }
-  function localeText(value, maximum) {
-    const item = record(value);
-    if (!item || !exact(item, LOCALES))
-      return null;
-    if (!LOCALES.every((key) => typeof item[key] === "string" && boundedText(item[key].trim(), maximum, 1) && !/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(item[key])))
-      return null;
-    return Object.freeze({ ru: item["ru"].trim(), en: item["en"].trim(), uk: item["uk"].trim(), be: item["be"].trim() });
   }
   function utcTime(value) {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{3})?Z$/.test(value))
@@ -94,6 +85,226 @@
     return cloned;
   }
 
+  // node_modules/@sharpichka/sdk/dist/panel-wire.js
+  var encoder = new TextEncoder();
+  var idPattern = /^[a-zA-Z0-9_-]{1,64}$/;
+  function record2(value) {
+    return typeof value === "object" && value !== null && !Array.isArray(value) ? value : null;
+  }
+  function exactKeys(value, allowed) {
+    return Object.keys(value).every((key) => allowed.includes(key));
+  }
+  function parseRuntimeView(value, network) {
+    let count = 0;
+    let characters = 0;
+    const buttonIds = /* @__PURE__ */ new Set();
+    const stringValue = (raw, max) => {
+      if (typeof raw !== "string" || raw.length > max)
+        return false;
+      characters += raw.length;
+      return characters <= 8e3;
+    };
+    function parse(raw, depth) {
+      if (++count > 64 || depth > 6)
+        return null;
+      const node = record2(raw);
+      if (!node)
+        return null;
+      const type = node["type"];
+      if ((type === "text" || type === "heading") && exactKeys(node, ["type", "text"]) && stringValue(node["text"], 1e3)) {
+        return { type, text: node["text"] };
+      }
+      if (type === "stack" || type === "row") {
+        if (!exactKeys(node, ["type", "children"]) || !Array.isArray(node["children"]) || node["children"].length > 16)
+          return null;
+        const children = [];
+        for (const entry of node["children"]) {
+          const child = parse(entry, depth + 1);
+          if (!child)
+            return null;
+          children.push(child);
+        }
+        return { type, children };
+      }
+      if (type === "button") {
+        const id = node["id"];
+        const disabled = node["disabled"];
+        if (!exactKeys(node, ["type", "id", "label", "disabled"]) || typeof id !== "string" || !idPattern.test(id) || /\s/.test(id) || buttonIds.has(id) || !stringValue(node["label"], 128) || disabled !== void 0 && typeof disabled !== "boolean")
+          return null;
+        buttonIds.add(id);
+        return { type, id, label: node["label"], ...disabled === void 0 ? {} : { disabled } };
+      }
+      if (type === "image" && exactKeys(node, ["type", "url", "alt"]) && typeof node["url"] === "string" && network.images.includes(node["url"]) && stringValue(node["alt"], 256)) {
+        return { type, url: node["url"], alt: node["alt"] };
+      }
+      if (type === "media" && exactKeys(node, ["type", "url", "label"]) && typeof node["url"] === "string" && network.media.includes(node["url"]) && stringValue(node["label"], 128)) {
+        return { type, url: node["url"], label: node["label"] };
+      }
+      return null;
+    }
+    return parse(value, 0);
+  }
+
+  // node_modules/@sharpichka/sdk/dist/activity-worker.js
+  var ACTIVITY_WORKER_RUNTIME = Object.freeze({ kind: "hosted-worker-v1" });
+  var buttonId = /^[a-zA-Z0-9_-]{1,64}$/;
+  function isButtonId(value) {
+    return typeof value === "string" && buttonId.test(value) && !/\s/.test(value);
+  }
+  function copyMessage(value) {
+    try {
+      return record(copyJson(value));
+    } catch {
+      return null;
+    }
+  }
+  function parseActivityHostMessage(value) {
+    const message = copyMessage(value);
+    if (!message)
+      return null;
+    if (message["kind"] === "init" && exact(message, ["kind", "context"])) {
+      const context = record(message["context"]);
+      if (!context || !exact(context, ["activityId", "view"]) || !isSlug(context["activityId"]) || !isSlug(context["view"]))
+        return null;
+      return { kind: "init", context: Object.freeze({ activityId: context["activityId"], view: context["view"] }) };
+    }
+    if (message["kind"] === "event" && exact(message, ["kind", "id", "action"]) && message["action"] === "press" && isButtonId(message["id"])) {
+      return { kind: "event", id: message["id"], action: "press" };
+    }
+    return null;
+  }
+  function isActivityNode(node) {
+    if (node.type === "image" || node.type === "media")
+      return false;
+    return node.type === "stack" || node.type === "row" ? node.children.every(isActivityNode) : true;
+  }
+  function parseActivityWorkerMessage(value) {
+    const message = copyMessage(value);
+    if (!message || !exact(message, ["kind", "view"]) || message["kind"] !== "render")
+      return null;
+    const node = parseRuntimeView(message["view"], { images: [], media: [], http: [] });
+    return node && isActivityNode(node) ? { kind: "render", view: node } : null;
+  }
+  var ActivityViewBuilder = class _ActivityViewBuilder {
+    #layout;
+    #children = [];
+    constructor(layout = "stack") {
+      if (layout !== "stack" && layout !== "row")
+        throw new TypeError("invalid_activity_layout");
+      this.#layout = layout;
+    }
+    addHeading(text2) {
+      return this.addNode({ type: "heading", text: text2 });
+    }
+    addText(text2) {
+      return this.addNode({ type: "text", text: text2 });
+    }
+    addButton(id, label, disabled = false) {
+      return this.addNode({ type: "button", id, label, ...disabled ? { disabled } : {} });
+    }
+    addNode(node) {
+      const message = parseActivityWorkerMessage({ kind: "render", view: node instanceof _ActivityViewBuilder ? node.build() : node });
+      if (!message)
+        throw new Error("invalid_activity_view");
+      if (this.#children.length >= 16)
+        throw new Error("activity_view_child_limit");
+      this.#children.push(message.view);
+      return this;
+    }
+    build() {
+      const message = parseActivityWorkerMessage({ kind: "render", view: { type: this.#layout, children: this.#children } });
+      if (!message)
+        throw new Error("invalid_activity_view");
+      return message.view;
+    }
+  };
+  var ActivityWorkerApp = class {
+    #port;
+    #options;
+    #context = null;
+    #buttons = /* @__PURE__ */ new Set();
+    #closed = false;
+    #handling = false;
+    constructor(port, options) {
+      if (port.onmessage !== null)
+        throw new Error("activity_transport_in_use");
+      if (typeof options.onInit !== "function")
+        throw new TypeError("activity_init_required");
+      this.#port = port;
+      this.#options = { ...options };
+      port.onmessage = this.#receive;
+      Object.freeze(this);
+    }
+    getContext() {
+      return this.#closed ? null : this.#context;
+    }
+    render(view) {
+      if (!this.#context || this.#closed)
+        throw new Error("activity_not_initialized");
+      const message = parseActivityWorkerMessage({ kind: "render", view: view instanceof ActivityViewBuilder ? view.build() : view });
+      if (!message)
+        throw new Error("invalid_activity_view");
+      const buttons = /* @__PURE__ */ new Set();
+      function visit(node) {
+        if (node.type === "button" && !node.disabled)
+          buttons.add(node.id);
+        else if (node.type === "stack" || node.type === "row")
+          node.children.forEach(visit);
+      }
+      visit(message.view);
+      this.#port.postMessage(message);
+      this.#buttons = buttons;
+      return this;
+    }
+    close() {
+      if (this.#closed)
+        return;
+      this.#closed = true;
+      this.#context = null;
+      this.#buttons.clear();
+      if (this.#port.onmessage === this.#receive)
+        this.#port.onmessage = null;
+    }
+    #fail(error) {
+      this.close();
+      this.#options.onError?.(error);
+    }
+    #invoke(callback) {
+      this.#handling = true;
+      try {
+        void Promise.resolve(callback()).then(() => {
+          this.#handling = false;
+        }, () => this.#fail(new Error("activity_callback_failed")));
+      } catch {
+        this.#fail(new Error("activity_callback_failed"));
+      }
+    }
+    #receive = (event) => {
+      if (this.#closed)
+        return;
+      const message = parseActivityHostMessage(event.data);
+      if (!message)
+        return this.#fail(new Error("invalid_activity_host_message"));
+      if (message.kind === "init") {
+        if (this.#context)
+          return this.#fail(new Error("duplicate_activity_init"));
+        this.#context = message.context;
+        this.#invoke(() => this.#options.onInit(message.context, this));
+        return;
+      }
+      if (!this.#context)
+        return this.#fail(new Error("activity_not_initialized"));
+      if (!this.#handling && this.#buttons.has(message.id))
+        this.#invoke(() => this.#options.onPress?.(message.id, this));
+    };
+  };
+  var activityWorker = Object.freeze({
+    runtime: ACTIVITY_WORKER_RUNTIME,
+    view: (layout = "stack") => new ActivityViewBuilder(layout),
+    createApp: (port, options) => new ActivityWorkerApp(port, options)
+  });
+  var activity_worker_default = activityWorker;
+
   // node_modules/@sharpichka/sdk/dist/activity-scopes.js
   var ACTIVITY_LAUNCH_SCOPES = Object.freeze(["activity:launch:guest", "activity:launch:account"]);
   var ACHIEVEMENT_SCOPES = Object.freeze([
@@ -119,42 +330,6 @@
   ]);
   function isAchievementScope(value) {
     return typeof value === "string" && ACHIEVEMENT_SCOPES.some((scope2) => scope2 === value);
-  }
-  function isActivityScope(value) {
-    return typeof value === "string" && ACTIVITY_SCOPES.some((scope2) => scope2 === value);
-  }
-  function guestSafe(scope2) {
-    return scope2 === "activity:launch:guest" || scope2 === "achievements:definitions:read:activity";
-  }
-  function parseActivityScopes(input) {
-    if (!Array.isArray(input) || input.length < 1 || input.length > ACTIVITY_SCOPES.length || !Array.from(input).every(isActivityScope) || new Set(input).size !== input.length)
-      return null;
-    const scopes = Array.from(input);
-    if (!scopes.some((scope2) => ACTIVITY_LAUNCH_SCOPES.some((launch) => launch === scope2)) || !scopes.includes("activity:launch:account") && scopes.some((scope2) => !guestSafe(scope2)))
-      return null;
-    return Object.freeze(scopes);
-  }
-  function parseActivityScopeJustifications(input, scopes) {
-    const required = SENSITIVE_ACTIVITY_SCOPES.filter((scope2) => scopes.includes(scope2));
-    if (input === void 0)
-      return required.length ? null : Object.freeze({});
-    const value = record(input);
-    if (!required.length || !value || Object.keys(value).length !== required.length || !required.every((scope2) => Object.hasOwn(value, scope2)))
-      return null;
-    const result = {};
-    for (const scope2 of required) {
-      const item = value[scope2];
-      if (typeof item !== "string" || item.length > 500 || !item || item !== item.trim() || /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(item))
-        return null;
-      result[scope2] = item.trim();
-    }
-    return Object.freeze(result);
-  }
-  function effectiveActivityScopes(input, mode) {
-    const scopes = parseActivityScopes(input);
-    if (!scopes || mode !== "guest" && mode !== "account" || !scopes.includes(mode === "guest" ? "activity:launch:guest" : "activity:launch:account"))
-      return Object.freeze([]);
-    return Object.freeze(scopes.filter((scope2) => mode === "guest" ? guestSafe(scope2) : scope2 !== "activity:launch:guest"));
   }
 
   // node_modules/@sharpichka/sdk/dist/achievements.js
@@ -466,559 +641,12 @@
     scopes: ACHIEVEMENT_SCOPES,
     connectHost: connectScopedAchievementHost
   });
-  var sharpy = Object.freeze({ achievements });
-
-  // node_modules/@sharpichka/sdk/dist/panel-wire.js
-  var encoder = new TextEncoder();
-  var idPattern = /^[a-zA-Z0-9_-]{1,64}$/;
-  function record2(value) {
-    return typeof value === "object" && value !== null && !Array.isArray(value) ? value : null;
-  }
-  function exactKeys(value, allowed) {
-    return Object.keys(value).every((key) => allowed.includes(key));
-  }
-  function isReviewedUrl(value) {
-    if (typeof value !== "string" || value.length > 2048)
-      return false;
-    try {
-      const url = new URL(value);
-      return url.protocol === "https:" && !url.username && !url.password && !url.hash && url.href === value;
-    } catch {
-      return false;
-    }
-  }
-  function reviewedUrls(value) {
-    if (!Array.isArray(value) || value.length > 20)
-      return null;
-    const items = Array.from(value);
-    return items.every(isReviewedUrl) && new Set(items).size === items.length ? items : null;
-  }
-  function parseRuntimeNetwork(value) {
-    const obj = record(value);
-    if (!obj || !exactKeys(obj, ["images", "media", "http"]))
-      return null;
-    const images = reviewedUrls(obj["images"]);
-    const media = reviewedUrls(obj["media"]);
-    const rawHttp = obj["http"];
-    if (!images || !media || !Array.isArray(rawHttp) || rawHttp.length > 20)
-      return null;
-    const http = [];
-    for (const raw of rawHttp) {
-      const item = record(raw);
-      if (!item || !exactKeys(item, ["url", "methods"]) || !isReviewedUrl(item["url"]))
-        return null;
-      const rawMethods = item["methods"];
-      if (!Array.isArray(rawMethods) || !rawMethods.length || rawMethods.length > 2)
-        return null;
-      const methods = Array.from(rawMethods);
-      if (!methods.every((method) => method === "GET" || method === "POST") || new Set(methods).size !== methods.length || http.some((existing) => existing.url === item["url"]))
-        return null;
-      http.push({ url: item["url"], methods });
-    }
-    return { images, media, http };
-  }
-  function parseRuntimeView(value, network) {
-    let count = 0;
-    let characters = 0;
-    const buttonIds = /* @__PURE__ */ new Set();
-    const stringValue = (raw, max) => {
-      if (typeof raw !== "string" || raw.length > max)
-        return false;
-      characters += raw.length;
-      return characters <= 8e3;
-    };
-    function parse(raw, depth) {
-      if (++count > 64 || depth > 6)
-        return null;
-      const node = record2(raw);
-      if (!node)
-        return null;
-      const type = node["type"];
-      if ((type === "text" || type === "heading") && exactKeys(node, ["type", "text"]) && stringValue(node["text"], 1e3)) {
-        return { type, text: node["text"] };
-      }
-      if (type === "stack" || type === "row") {
-        if (!exactKeys(node, ["type", "children"]) || !Array.isArray(node["children"]) || node["children"].length > 16)
-          return null;
-        const children = [];
-        for (const entry of node["children"]) {
-          const child = parse(entry, depth + 1);
-          if (!child)
-            return null;
-          children.push(child);
-        }
-        return { type, children };
-      }
-      if (type === "button") {
-        const id = node["id"];
-        const disabled = node["disabled"];
-        if (!exactKeys(node, ["type", "id", "label", "disabled"]) || typeof id !== "string" || !idPattern.test(id) || /\s/.test(id) || buttonIds.has(id) || !stringValue(node["label"], 128) || disabled !== void 0 && typeof disabled !== "boolean")
-          return null;
-        buttonIds.add(id);
-        return { type, id, label: node["label"], ...disabled === void 0 ? {} : { disabled } };
-      }
-      if (type === "image" && exactKeys(node, ["type", "url", "alt"]) && typeof node["url"] === "string" && network.images.includes(node["url"]) && stringValue(node["alt"], 256)) {
-        return { type, url: node["url"], alt: node["alt"] };
-      }
-      if (type === "media" && exactKeys(node, ["type", "url", "label"]) && typeof node["url"] === "string" && network.media.includes(node["url"]) && stringValue(node["label"], 128)) {
-        return { type, url: node["url"], label: node["label"] };
-      }
-      return null;
-    }
-    return parse(value, 0);
-  }
-
-  // node_modules/@sharpichka/sdk/dist/activity-worker.js
-  var ACTIVITY_WORKER_RUNTIME = Object.freeze({ kind: "hosted-worker-v1" });
-  var buttonId = /^[a-zA-Z0-9_-]{1,64}$/;
-  function isButtonId(value) {
-    return typeof value === "string" && buttonId.test(value) && !/\s/.test(value);
-  }
-  function copyMessage(value) {
-    try {
-      return record(copyJson(value));
-    } catch {
-      return null;
-    }
-  }
-  function parseActivityHostMessage(value) {
-    const message = copyMessage(value);
-    if (!message)
-      return null;
-    if (message["kind"] === "init" && exact(message, ["kind", "context"])) {
-      const context = record(message["context"]);
-      if (!context || !exact(context, ["activityId", "view"]) || !isSlug(context["activityId"]) || !isSlug(context["view"]))
-        return null;
-      return { kind: "init", context: Object.freeze({ activityId: context["activityId"], view: context["view"] }) };
-    }
-    if (message["kind"] === "event" && exact(message, ["kind", "id", "action"]) && message["action"] === "press" && isButtonId(message["id"])) {
-      return { kind: "event", id: message["id"], action: "press" };
-    }
-    return null;
-  }
-  function isActivityNode(node) {
-    if (node.type === "image" || node.type === "media")
-      return false;
-    return node.type === "stack" || node.type === "row" ? node.children.every(isActivityNode) : true;
-  }
-  function parseActivityWorkerMessage(value) {
-    const message = copyMessage(value);
-    if (!message || !exact(message, ["kind", "view"]) || message["kind"] !== "render")
-      return null;
-    const node = parseRuntimeView(message["view"], { images: [], media: [], http: [] });
-    return node && isActivityNode(node) ? { kind: "render", view: node } : null;
-  }
-  var ActivityViewBuilder = class _ActivityViewBuilder {
-    #layout;
-    #children = [];
-    constructor(layout = "stack") {
-      if (layout !== "stack" && layout !== "row")
-        throw new TypeError("invalid_activity_layout");
-      this.#layout = layout;
-    }
-    addHeading(text2) {
-      return this.addNode({ type: "heading", text: text2 });
-    }
-    addText(text2) {
-      return this.addNode({ type: "text", text: text2 });
-    }
-    addButton(id, label, disabled = false) {
-      return this.addNode({ type: "button", id, label, ...disabled ? { disabled } : {} });
-    }
-    addNode(node) {
-      const message = parseActivityWorkerMessage({ kind: "render", view: node instanceof _ActivityViewBuilder ? node.build() : node });
-      if (!message)
-        throw new Error("invalid_activity_view");
-      if (this.#children.length >= 16)
-        throw new Error("activity_view_child_limit");
-      this.#children.push(message.view);
-      return this;
-    }
-    build() {
-      const message = parseActivityWorkerMessage({ kind: "render", view: { type: this.#layout, children: this.#children } });
-      if (!message)
-        throw new Error("invalid_activity_view");
-      return message.view;
-    }
-  };
-  var ActivityWorkerApp = class {
-    #port;
-    #options;
-    #context = null;
-    #buttons = /* @__PURE__ */ new Set();
-    #closed = false;
-    #handling = false;
-    constructor(port, options) {
-      if (port.onmessage !== null)
-        throw new Error("activity_transport_in_use");
-      if (typeof options.onInit !== "function")
-        throw new TypeError("activity_init_required");
-      this.#port = port;
-      this.#options = { ...options };
-      port.onmessage = this.#receive;
-      Object.freeze(this);
-    }
-    getContext() {
-      return this.#closed ? null : this.#context;
-    }
-    render(view) {
-      if (!this.#context || this.#closed)
-        throw new Error("activity_not_initialized");
-      const message = parseActivityWorkerMessage({ kind: "render", view: view instanceof ActivityViewBuilder ? view.build() : view });
-      if (!message)
-        throw new Error("invalid_activity_view");
-      const buttons = /* @__PURE__ */ new Set();
-      function visit(node) {
-        if (node.type === "button" && !node.disabled)
-          buttons.add(node.id);
-        else if (node.type === "stack" || node.type === "row")
-          node.children.forEach(visit);
-      }
-      visit(message.view);
-      this.#port.postMessage(message);
-      this.#buttons = buttons;
-      return this;
-    }
-    close() {
-      if (this.#closed)
-        return;
-      this.#closed = true;
-      this.#context = null;
-      this.#buttons.clear();
-      if (this.#port.onmessage === this.#receive)
-        this.#port.onmessage = null;
-    }
-    #fail(error) {
-      this.close();
-      this.#options.onError?.(error);
-    }
-    #invoke(callback) {
-      this.#handling = true;
-      try {
-        void Promise.resolve(callback()).then(() => {
-          this.#handling = false;
-        }, () => this.#fail(new Error("activity_callback_failed")));
-      } catch {
-        this.#fail(new Error("activity_callback_failed"));
-      }
-    }
-    #receive = (event) => {
-      if (this.#closed)
-        return;
-      const message = parseActivityHostMessage(event.data);
-      if (!message)
-        return this.#fail(new Error("invalid_activity_host_message"));
-      if (message.kind === "init") {
-        if (this.#context)
-          return this.#fail(new Error("duplicate_activity_init"));
-        this.#context = message.context;
-        this.#invoke(() => this.#options.onInit(message.context, this));
-        return;
-      }
-      if (!this.#context)
-        return this.#fail(new Error("activity_not_initialized"));
-      if (!this.#handling && this.#buttons.has(message.id))
-        this.#invoke(() => this.#options.onPress?.(message.id, this));
-    };
-  };
-  var activityWorker = Object.freeze({
-    runtime: ACTIVITY_WORKER_RUNTIME,
-    view: (layout = "stack") => new ActivityViewBuilder(layout),
-    createApp: (port, options) => new ActivityWorkerApp(port, options)
-  });
-
-  // node_modules/@sharpichka/sdk/dist/activities.js
-  var ACTIVITY_MANIFEST_PATH = "sharpy.activity.json";
-  var ACTIVITY_ACHIEVEMENT_LIMIT = 100;
-  function parseActivityAchievements(input) {
-    if (!Array.isArray(input) || input.length < 1 || input.length > ACTIVITY_ACHIEVEMENT_LIMIT)
-      return null;
-    const result = [];
-    try {
-      for (const raw of Array.from(input)) {
-        const definition = defineActivityAchievement(raw);
-        if (result.some((entry) => entry.id === definition.id))
-          return null;
-        result.push(definition);
-      }
-    } catch {
-      return null;
-    }
-    return Object.freeze(result);
-  }
-  function parseMetadata(value) {
-    if (value["sdkVersion"] !== SDK_VERSION || !isSlug(value["id"]))
-      return null;
-    const name = localeText(value["name"], 100);
-    const description = localeText(value["description"], 1e3);
-    const path = value["entrypoint"];
-    if (!name || !description || typeof path !== "string" || path.length > 240 || !/^(?:[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\/)*[a-zA-Z0-9_-][a-zA-Z0-9_.-]*\.(?:js|mjs)$/.test(path) || /\s/.test(path) || path.split("/").length > 8)
-      return null;
-    function views(input, min) {
-      if (!Array.isArray(input) || input.length < min || input.length > 32 || !Array.from(input).every(isSlug) || new Set(input).size !== input.length)
-        return null;
-      return [...input];
-    }
-    const allowedViews = views(value["views"], 1);
-    const immersiveViews = value["immersiveViews"] === void 0 ? void 0 : views(value["immersiveViews"], 0);
-    if (!allowedViews || !allowedViews.includes("overview") || immersiveViews === null || immersiveViews?.some((view) => !allowedViews.includes(view)))
-      return null;
-    const network = Object.hasOwn(value, "network") ? parseRuntimeNetwork(value["network"]) : void 0;
-    if (network === null)
-      return null;
-    const raw = record(value["availability"]);
-    let availability;
-    if (raw?.["kind"] === "permanent" && exact(raw, ["kind"]))
-      availability = { kind: "permanent" };
-    else if (raw?.["kind"] === "seasonal" && exact(raw, ["kind", "startsAt", "endsAt"]) && utcTime(raw["startsAt"]) && utcTime(raw["endsAt"]) && Date.parse(raw["startsAt"]) < Date.parse(raw["endsAt"])) {
-      availability = { kind: "seasonal", startsAt: raw["startsAt"], endsAt: raw["endsAt"] };
-    } else
-      return null;
-    return {
-      id: value["id"],
-      name,
-      description,
-      sdkVersion: SDK_VERSION,
-      entrypoint: path,
-      views: allowedViews,
-      ...immersiveViews ? { immersiveViews } : {},
-      availability,
-      ...network ? { network } : {}
-    };
-  }
-  var metadataKeys = ["schemaVersion", "id", "name", "description", "sdkVersion", "entrypoint", "views", "availability"];
-  var optionalMetadataKeys = ["immersiveViews", "network"];
-  function parseActivityManifest(input) {
-    const value = record(input);
-    if (!value || value["schemaVersion"] !== 2 || !exact(value, [...metadataKeys, "scopes"], [...optionalMetadataKeys, "scopeJustifications", "achievements"]))
-      return null;
-    const metadata = parseMetadata(value);
-    const scopes = parseActivityScopes(value["scopes"]);
-    if (!metadata || !scopes || Object.hasOwn(value, "scopeJustifications") && value["scopeJustifications"] === void 0)
-      return null;
-    const justifications = parseActivityScopeJustifications(value["scopeJustifications"], scopes);
-    if (!justifications)
-      return null;
-    const achievements3 = Object.hasOwn(value, "achievements") ? parseActivityAchievements(value["achievements"]) : void 0;
-    if (achievements3 === null || achievements3 && !scopes.includes("achievements:definitions:create:activity"))
-      return null;
-    return {
-      schemaVersion: 2,
-      ...metadata,
-      scopes,
-      ...Object.hasOwn(value, "scopeJustifications") ? { scopeJustifications: justifications } : {},
-      ...achievements3 ? { achievements: achievements3 } : {}
-    };
-  }
-  function readReviewedLegacyManifest(input) {
-    const value = record(input);
-    if (!value || value["schemaVersion"] !== 1 || !exact(value, [...metadataKeys, "requiresAccount"], optionalMetadataKeys) || typeof value["requiresAccount"] !== "boolean")
-      return null;
-    const metadata = parseMetadata(value);
-    return metadata ? { schemaVersion: 1, ...metadata, requiresAccount: value["requiresAccount"] } : null;
-  }
-  function isActivityAvailable(manifest, account, now = Date.now()) {
-    if (!effectiveActivityScopes(manifest.scopes, account ? "account" : "guest").length)
-      return false;
-    const availability = manifest.availability;
-    return availability.kind === "permanent" || Date.parse(availability.startsAt) <= now && now < Date.parse(availability.endsAt);
-  }
-  function copyNetwork(network) {
-    return {
-      images: [...network.images],
-      media: [...network.media],
-      http: network.http.map((item) => ({ url: item.url, methods: [...item.methods] }))
-    };
-  }
-  var Activity = class {
-    #manifest;
-    constructor(input) {
-      const manifest = parseActivityManifest(input);
-      if (!manifest)
-        throw new Error("invalid_activity_manifest");
-      this.#manifest = manifest;
-      Object.freeze(this);
-    }
-    getId() {
-      return this.#manifest.id;
-    }
-    getName(locale = "en") {
-      return this.#manifest.name[locale];
-    }
-    getDescription(locale = "en") {
-      return this.#manifest.description[locale];
-    }
-    getEntrypoint() {
-      return this.#manifest.entrypoint;
-    }
-    getViews() {
-      return [...this.#manifest.views];
-    }
-    getImmersiveViews() {
-      return [...this.#manifest.immersiveViews ?? []];
-    }
-    getScopes() {
-      return [...this.#manifest.scopes];
-    }
-    getScopeJustifications() {
-      return { ...this.#manifest.scopeJustifications };
-    }
-    /** These definitions are frozen and only proposal metadata until reviewed. */
-    getAchievements() {
-      return [...this.#manifest.achievements ?? []];
-    }
-    /** Declaration-derived upper bound only; reviewed grants are host policy. */
-    getEffectiveScopes(mode) {
-      return effectiveActivityScopes(this.#manifest.scopes, mode);
-    }
-    /** A defensive copy of the proposed allowlist; no network capability implied. */
-    getNetwork() {
-      const network = this.#manifest.network;
-      return network ? copyNetwork(network) : { images: [], media: [], http: [] };
-    }
-    getAvailability() {
-      return { ...this.#manifest.availability };
-    }
-    isAvailable(account, now = Date.now()) {
-      return isActivityAvailable(this.#manifest, account, now);
-    }
-    /** Exact v2 wire schema. Return a fresh copy; no class instance crosses the network. */
-    toJSON() {
-      const value = this.#manifest;
-      return {
-        ...value,
-        name: { ...value.name },
-        description: { ...value.description },
-        views: [...value.views],
-        ...value.immersiveViews ? { immersiveViews: [...value.immersiveViews] } : {},
-        scopes: [...value.scopes],
-        ...value.scopeJustifications ? { scopeJustifications: { ...value.scopeJustifications } } : {},
-        ...value.achievements ? { achievements: value.achievements.map((definition) => ({
-          ...definition,
-          title: typeof definition.title === "string" ? definition.title : { ...definition.title },
-          description: typeof definition.description === "string" ? definition.description : { ...definition.description },
-          progress: { ...definition.progress }
-        })) } : {},
-        availability: { ...value.availability },
-        ...value.network ? { network: copyNetwork(value.network) } : {}
-      };
-    }
-  };
-  var ActivityBuilder = class {
-    #manifest;
-    constructor(id) {
-      this.#manifest = {
-        schemaVersion: 2,
-        sdkVersion: SDK_VERSION,
-        id,
-        views: ["overview"],
-        scopes: ["activity:launch:account"],
-        availability: { kind: "permanent" }
-      };
-    }
-    setName(name) {
-      this.#manifest.name = { ...name };
-      return this;
-    }
-    setDescription(description) {
-      this.#manifest.description = { ...description };
-      return this;
-    }
-    setEntrypoint(entrypoint) {
-      this.#manifest.entrypoint = entrypoint;
-      return this;
-    }
-    setViews(views) {
-      this.#manifest.views = [...views];
-      return this;
-    }
-    setImmersiveViews(views) {
-      this.#manifest.immersiveViews = [...views];
-      return this;
-    }
-    setNetwork(network) {
-      const parsed = parseRuntimeNetwork(network);
-      if (!parsed)
-        throw new Error("invalid_activity_network");
-      this.#manifest.network = parsed;
-      return this;
-    }
-    clearNetwork() {
-      delete this.#manifest.network;
-      return this;
-    }
-    setScopes(scopes) {
-      const parsed = parseActivityScopes(scopes);
-      if (!parsed)
-        throw new Error("invalid_activity_scopes");
-      this.#manifest.scopes = parsed;
-      return this;
-    }
-    setScopeJustifications(justifications) {
-      const value = record(justifications);
-      if (!value)
-        throw new Error("invalid_activity_scope_justifications");
-      this.#manifest.scopeJustifications = { ...justifications };
-      return this;
-    }
-    setAchievements(definitions) {
-      const parsed = parseActivityAchievements(definitions);
-      if (!parsed)
-        throw new Error("invalid_activity_achievements");
-      this.#manifest.achievements = parsed;
-      return this;
-    }
-    clearAchievements() {
-      delete this.#manifest.achievements;
-      return this;
-    }
-    clearScopeJustifications() {
-      delete this.#manifest.scopeJustifications;
-      return this;
-    }
-    setPermanent() {
-      this.#manifest.availability = { kind: "permanent" };
-      return this;
-    }
-    setSeasonal(startsAt, endsAt) {
-      this.#manifest.availability = { kind: "seasonal", startsAt, endsAt };
-      return this;
-    }
-    build() {
-      return new Activity(this.#manifest);
-    }
-  };
-  var ActivitiesService = class {
-    worker = activityWorker;
-    scopes = ACTIVITY_SCOPES;
-    sensitiveScopes = SENSITIVE_ACTIVITY_SCOPES;
-    getEffectiveScopes = effectiveActivityScopes;
-    isAvailable = isActivityAvailable;
-    getManifestPath() {
-      return ACTIVITY_MANIFEST_PATH;
-    }
-    openManifest(input) {
-      return new Activity(input);
-    }
-    tryOpenManifest(input) {
-      try {
-        return this.openManifest(input);
-      } catch {
-        return null;
-      }
-    }
-    /** The trusted host must ensure this is an already-reviewed immutable v1 record. */
-    readReviewedLegacyManifest = readReviewedLegacyManifest;
-    newActivity(id) {
-      return new ActivityBuilder(id);
-    }
-  };
-  var sharpy2 = Object.freeze({ activities: Object.freeze(new ActivitiesService()) });
+  var achievements_default = achievements;
 
   // demo/achievements.ts
-  var firstRace = sharpy.achievements.newAchievement("first-race").title({ en: "First finish", ru: "\u041F\u0435\u0440\u0432\u044B\u0439 \u0444\u0438\u043D\u0438\u0448" }).description({ en: "Complete one local race", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u0437\u0430\u0431\u0435\u0433" }).counter(1).build();
-  var veteran = sharpy.achievements.newAchievement("three-races").title({ en: "Experienced racer", ru: "\u041E\u043F\u044B\u0442\u043D\u044B\u0439 \u0433\u043E\u043D\u0449\u0438\u043A" }).description({ en: "Complete three local races", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0442\u0440\u0438 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0445 \u0437\u0430\u0431\u0435\u0433\u0430" }).counter(3).build();
-  var raceAchievements = sharpy.achievements.catalog([firstRace, veteran]);
+  var firstRace = achievements_default.newAchievement("first-race").title({ en: "First finish", ru: "\u041F\u0435\u0440\u0432\u044B\u0439 \u0444\u0438\u043D\u0438\u0448" }).description({ en: "Complete one local race", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u043E\u0434\u0438\u043D \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0439 \u0437\u0430\u0431\u0435\u0433" }).counter(1).build();
+  var veteran = achievements_default.newAchievement("three-races").title({ en: "Experienced racer", ru: "\u041E\u043F\u044B\u0442\u043D\u044B\u0439 \u0433\u043E\u043D\u0449\u0438\u043A" }).description({ en: "Complete three local races", ru: "\u0417\u0430\u0432\u0435\u0440\u0448\u0438\u0442\u0435 \u0442\u0440\u0438 \u043B\u043E\u043A\u0430\u043B\u044C\u043D\u044B\u0445 \u0437\u0430\u0431\u0435\u0433\u0430" }).counter(3).build();
+  var raceAchievements = achievements_default.catalog([firstRace, veteran]);
   function localAchievementReader(readCompletedRaceTimes) {
     return raceAchievements.read({
       async getState(id) {
@@ -1127,7 +755,7 @@
   var scope = self;
   var transport = { postMessage: (message) => scope.postMessage(message), onmessage: null };
   scope.addEventListener("message", (event) => transport.onmessage?.(event));
-  var worker = sharpy2.activities.worker;
+  var worker = activity_worker_default;
   var host = new LocalRaceHost();
   var achievements2 = localAchievementReader(() => host.readCompletedRaceTimes());
   var timer;

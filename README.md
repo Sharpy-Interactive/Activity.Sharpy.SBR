@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Developer guide](docs/wiki/English.md)
 
-A standalone, original checkpoint-race example inspired by the established Sharpy race activity. It demonstrates the public Activities and Achievements SDKs pinned to npm 0.6.0. It is not the production activity, does not reproduce its story or artwork, and has no access to its host, locations, user sessions, ranking database or secrets.
+A standalone, original checkpoint-race example inspired by the established Sharpy race activity. It demonstrates the public Activities and Achievements SDKs pinned to npm 0.7.0. It is not the production activity, does not reproduce its story or artwork, and has no access to its host, locations, user sessions, ranking database or secrets.
 
 ## Run
 
@@ -19,11 +19,11 @@ Open http://127.0.0.1:4174 for the local interactive preview. Accept the contrac
 
 ## Immutable static package
 
-`npm run artifact` compiles a **single classic Worker bundle** from the pinned SDK 0.6.0, with no runtime imports. `sharpy.activity.package.json` contains exactly two files: `dist/worker/activity.js` and an inert `worker/document.html`, with MIME, size, SHA-256, and the SDK worker runtime marker. The generated `sdk/` modules are copied byte-for-byte for the separate localhost demo; do not edit them. A compatible Sharpy admin host can stage/review this package and explicitly preview it when the reviewed-worker preview gate is enabled. Public launch remains blocked; no server build, credential or award authority is granted.
+`npm run artifact` compiles a **single classic Worker bundle** from the pinned SDK 0.7.0, with no runtime imports. `sharpy.activity.package.json` contains exactly two files: `dist/worker/activity.js` and an inert `worker/document.html`, with MIME, size, SHA-256, and the SDK worker runtime marker. The generated `sdk/` modules are copied byte-for-byte for the separate localhost demo; do not edit them. A compatible Sharpy admin host can stage/review this package and explicitly preview it when the reviewed-worker preview gate is enabled. Public launch remains blocked; no server build, credential or award authority is granted.
 
 ## Integration boundaries
 
-- `sharpy.activity.json`: strict localized manifest, validated with `sharpy.activities.openManifest()`. The example ID is deliberately different from the reserved built-in activity ID. Sharpy launches this activity only for an authenticated account; the separate localhost demonstration simulates the host in memory and needs no real account.
+- `sharpy.activity.json`: strict localized manifest, validated with `activities.openManifest()` (default import from `@sharpichka/sdk/activities`). The example ID is deliberately different from the reserved built-in activity ID. Sharpy launches this activity only for an authenticated account; the separate localhost demonstration simulates the host in memory and needs no real account.
 - `src/`: shared generic timing and physics helpers plus a local race model. `src/native/` contains the published native SBR pure rule modules; these are intentionally not bundled into the preview Worker.
 - `demo/`: isolated preview/adapter, never a production implementation. `achievements.ts` defines two achievements using the fluent builder, then reads host-confirmed progress using `catalog.read()`.
 - Manifest network policy explicitly declares empty image, media and HTTP allowlists. A new exact HTTPS URL or GET/POST request requires a separately reviewed host policy. Metadata does not grant network access.

@@ -156,8 +156,9 @@ export class ActivityWorkerApp {
             this.#invoke(() => this.#options.onPress?.(message.id, this));
     };
 }
-export const activityWorker = Object.freeze({
+const activityWorker = Object.freeze({
     runtime: ACTIVITY_WORKER_RUNTIME,
     view: (layout = 'stack') => new ActivityViewBuilder(layout),
     createApp: (port, options) => new ActivityWorkerApp(port, options),
 });
+export default activityWorker;
