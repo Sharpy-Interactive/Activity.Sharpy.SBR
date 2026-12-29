@@ -155,6 +155,50 @@ export function createAchievementCatalog(definitions) {
     }
     return Object.freeze({ getDefinition, list: () => list, read });
 }
+export const ACTIVITY_ACHIEVEMENT_LIMIT = 100;
+/** Bind reviewed declarative definitions to local implementation functions.
+ * No generated-only metadata requirement or repository code execution in API.
+ * Purity and evidence validity are the reviewed caller's responsibilities. */
+export function createRuleCatalog(metadata, rules) {
+    if (!Array.isArray(metadata) || metadata.length < 1 || metadata.length > ACTIVITY_ACHIEVEMENT_LIMIT) {
+        throw new RangeError('invalid_activity_achievement_catalog');
+    }
+    const entries = new Map();
+    const ruleMap = record(rules);
+    if (!ruleMap)
+        throw new TypeError('invalid_achievement_rules');
+    const definitions = Object.freeze(Array.from(metadata).map(item => defineActivityAchievement(item)));
+    const ids = definitions.map(definition => definition.id);
+    if (new Set(ids).size !== ids.length)
+        throw new TypeError('duplicate_achievement_id');
+    if (!exact(ruleMap, ids) || !Object.values(ruleMap).every(value => typeof value === 'function')) {
+        throw new TypeError('invalid_achievement_rules');
+    }
+    for (const definition of definitions) {
+        entries.set(definition.id, Object.freeze({ definition, calculate: rules[definition.id] }));
+    }
+    function evaluateOne(id, evidence) {
+        const entry = entries.get(id);
+        if (!entry)
+            throw new RangeError('unknown_achievement_id');
+        const calculate = entry.calculate;
+        const proposed = calculate(evidence);
+        const explicit = typeof proposed === 'object' && proposed !== null ? record(proposed) : null;
+        if (typeof proposed === 'object' &&
+            (!explicit || !exact(explicit, ['progress', 'unlocked']) || typeof explicit['unlocked'] !== 'boolean')) {
+            throw new TypeError('invalid_achievement_condition_result');
+        }
+        const progress = checkedProgress(explicit ? explicit['progress'] :
+            proposed === true ? entry.definition.progress.target : proposed === false ? 0 : proposed, entry.definition.progress);
+        const completed = progress === entry.definition.progress.target;
+        return Object.freeze({ id, progress, completed, unlocked: explicit ? explicit['unlocked'] : completed });
+    }
+    return Object.freeze({
+        listDefinitions: () => definitions,
+        evaluateOne,
+        evaluate: (evidence) => Object.freeze(definitions.map(({ id }) => evaluateOne(id, evidence))),
+    });
+}
 function checkedId(value) {
     if (!isSlug(value))
         throw new TypeError('invalid_achievement_id');
@@ -296,6 +340,7 @@ const achievements = Object.freeze({
     define: defineAchievement,
     newAchievement: (id) => new AchievementBuilder(id),
     catalog: createAchievementCatalog,
+    createRuleCatalog,
     localize: localizeAchievementText,
     scopes: ACHIEVEMENT_SCOPES,
     connectHost: connectScopedAchievementHost,

@@ -66,3 +66,9 @@ the opaque reveal proof privately and projects only the part/slot to React;
 only the authenticated find operation receives the proof. Ownership and
 server-verified race completion remain enforced by the host. Native panel
 grant context is deliberately outside this operation contract.
+
+SDK 0.8's actual `ActivityOperationsClient` type now defines the operation
+client. The canonical five JSON declarations and the shared TS condition
+map are exercised through `achievements.createRuleCatalog`; a trusted host
+may inject its validated evaluator into the native completion helper. The
+helper still rejects a proposal changing the exact legacy medal or keys.

@@ -1,3 +1,4 @@
+import type { ActivityOperationsClient } from '@sharpichka/sdk/activity-operations';
 import type { FrontierProgress, FrontierRace, FrontierStamp, FrontierTransport } from './frontier-session.js';
 import type { RelicId, SignaturePoint } from './ui/frontier-types.js';
 
@@ -46,23 +47,10 @@ export type FrontierNativeOperations<Stamp extends FrontierStamp = string> = {
   history: { input: undefined; output: (FrontierRace<Stamp> | null)[] };
 };
 
-type OperationName = keyof FrontierNativeOperations;
-
-/**
- * Minimal structural interface to a host-bound typed operation client.
- * The current npm SDK worker cannot invoke these operations. The trusted
- * native host supplies its bound client; this module exposes no dispatcher.
- */
-export interface FrontierNativeOperationClient<Stamp extends FrontierStamp = string> {
-  getNamespace(): string;
-  invoke<K extends OperationName>(
-    operation: K,
-    input: FrontierNativeOperations<Stamp>[K]['input'],
-  ): Promise<FrontierNativeOperations<Stamp>[K]['output']>;
-}
-
+/** The published SDK owns the transport/client interface. Runtime binding is
+ * supplied by a trusted host; imported workers never receive this client. */
 /** Composition from the activity's own operation contract to its domain API. */
-export function createFrontierNativeOperations<Stamp extends FrontierStamp>(client: FrontierNativeOperationClient<Stamp>) {
+export function createFrontierNativeOperations<Stamp extends FrontierStamp>(client: ActivityOperationsClient<FrontierNativeOperations<Stamp>>) {
   // Wiring safeguard only; the host still authorizes each operation.
   if (client.getNamespace() !== FRONTIER_NATIVE_ACTIVITY_ID) throw new Error('frontier_native_operation_namespace_mismatch');
   const transport: FrontierTransport<Stamp> = Object.freeze({

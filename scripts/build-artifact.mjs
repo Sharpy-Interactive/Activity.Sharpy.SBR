@@ -17,7 +17,7 @@ const activity = activities.openManifest(metadata);
 await write('sharpy.activity.json', JSON.stringify(metadata, null, 2)+'\n');
 const sdk = JSON.parse(await read('node_modules/@sharpichka/sdk/package.json'));
 const lock = JSON.parse(await read('package-lock.json'));
-if (sdk.version !== '0.7.0' || lock.packages['node_modules/@sharpichka/sdk'].version !== sdk.version) throw Error('SDK dependency must match the pinned registry release');
+if (sdk.version !== '0.8.0' || lock.packages['node_modules/@sharpichka/sdk'].version !== sdk.version) throw Error('SDK dependency must match the pinned registry release');
 const sdkFiles = ['activities','activity-scopes','activity-worker','achievements','core','panel-wire','panel-scopes'];
 await mkdir(new URL('../sdk/',import.meta.url), {recursive:true});
 // Generated browser modules come from the pinned SDK package, not copied

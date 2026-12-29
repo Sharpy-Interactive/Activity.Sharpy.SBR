@@ -2,7 +2,7 @@
 
 [Русский](Runtime-design-ru.md) · [Guide](English.md)
 
-**Status: staging, artifact review and sealed admin Worker preview are implemented in compatible API/Core changes, disabled by default.** Public activation, a network broker, generic site overlays and authoritative progress are not ready. The native SBR is independent. Metadata approval is not execution approval.
+**Status: staging, artifact review and sealed admin Worker preview are implemented in compatible API/Core changes, disabled by default.** Public activation, a network broker, generic site overlays and authoritative progress are not ready. Native SBR is independent of the preview but still needs trusted native host adapters. Metadata approval is not execution approval.
 
 ## Admission and lifecycle
 

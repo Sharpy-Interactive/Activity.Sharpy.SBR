@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FRONTIER_ACHIEVEMENT_DECLARATION, evaluateFrontierCompletion } from '../dist/src/native/server/frontier-achievement-declaration.js';
 import { FRONTIER_REWARDS, FRONTIER_RELICS, frontierCompletionKeys } from '../dist/src/native/server/frontier-collectible-rules.js';
-import { FRONTIER_MEDAL_RANK, frontierAchievementTierFromRank } from '../dist/src/frontier-achievements.js';
+import achievements from '@sharpichka/sdk/achievements';
+import { FRONTIER_ACHIEVEMENT_DEFINITIONS, FRONTIER_ACHIEVEMENT_RULES, evaluateFrontierRule, FRONTIER_MEDAL_RANK, frontierAchievementTierFromRank } from '../dist/src/frontier-achievements.js';
 import { frontierMedal, FRONTIER_MEDALS } from '../dist/src/race-rules.js';
 const finishedAt = new Date('2026-03-01T10:00:00Z');
 const evidence = medal => ({status:'completed', medal, findingsCount:9, finishedAt});
@@ -58,4 +59,27 @@ test('production medal thresholds unchanged and exact medal collectibles do not 
  }
  // Historical reconciliation behavior for old missing medal values remains intact.
  assert.deepEqual(frontierCompletionKeys('legacy'),['frontier_completed']);
+});
+
+test('SDK 0.8 rule catalog validates exact five JSON definitions and reuses actual TypeScript condition map', () => {
+ const catalog=achievements.createRuleCatalog(FRONTIER_ACHIEVEMENT_DEFINITIONS,FRONTIER_ACHIEVEMENT_RULES);
+ assert.deepEqual(catalog.listDefinitions(),FRONTIER_ACHIEVEMENT_DEFINITIONS);
+ for(const state of [{completed:false,tier:null}, ...['none','bronze','silver','gold'].map(tier=>({completed:true,tier}))]){
+   for(const definition of catalog.listDefinitions()){
+     const proposal=catalog.evaluateOne(definition.id,state);
+     const direct=evaluateFrontierRule(definition.id,state);
+     assert.equal(proposal.progress,direct.progress);assert.equal(proposal.unlocked,direct.unlocked);
+     assert.equal(proposal.completed,direct.progress===definition.progress.target);
+   }
+ }
+ assert.deepEqual(catalog.evaluate({completed:true,tier:'none'}).map(x=>[x.id,x.progress,x.unlocked]),[
+   ['frontier-race',0,true],['frontier-completed',1,true],['frontier-bronze',0,false],['frontier-silver',0,false],['frontier-gold',0,false],
+ ]);
+ for(const prior of [null,'none','bronze','silver','gold']) for(const tier of ['none','bronze','silver','gold']){
+   assert.deepEqual(evaluateFrontierCompletion(evidence(tier),prior,catalog.evaluateOne),evaluateFrontierCompletion(evidence(tier),prior));
+ }
+ assert.equal(evaluateFrontierCompletion(evidence('gold'),null,()=>({progress:0,unlocked:true})),null);
+ assert.equal(evaluateFrontierCompletion(evidence('gold'),null,()=>({progress:3,unlocked:false})),null);
+ assert.equal(evaluateFrontierCompletion(evidence('gold'),null,(id, state) =>
+   id === 'frontier-silver' ? { progress:1, unlocked:true } : catalog.evaluateOne(id,state)),null);
 });

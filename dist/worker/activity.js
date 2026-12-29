@@ -185,6 +185,67 @@
     const node = parseRuntimeView(message["view"], { images: [], media: [], http: [] });
     return node && isActivityNode(node) ? { kind: "render", view: node } : null;
   }
+  function activeButtons(node) {
+    const buttons = /* @__PURE__ */ new Set();
+    function visit(value) {
+      if (value.type === "button" && !value.disabled)
+        buttons.add(value.id);
+      else if (value.type === "stack" || value.type === "row")
+        value.children.forEach(visit);
+    }
+    visit(node);
+    return buttons;
+  }
+  var ActivityWorkerViewSession = class {
+    #context;
+    #state = "waiting";
+    #buttons = /* @__PURE__ */ new Set();
+    constructor(context) {
+      const message = parseActivityHostMessage({ kind: "init", context });
+      if (!message || message.kind !== "init")
+        throw new Error("invalid_activity_context");
+      this.#context = message.context;
+      Object.freeze(this);
+    }
+    /** Emit one immutable context, never a user ID, token or scope grant. */
+    getInitMessage() {
+      if (this.#state === "closed")
+        throw new Error("activity_session_closed");
+      if (this.#state === "started") {
+        this.close();
+        throw new Error("duplicate_activity_init");
+      }
+      this.#state = "started";
+      return { kind: "init", context: this.#context };
+    }
+    /** A null return means no render may enter the host UI. Fail closed even
+     * on well-formed messages sent before initialization. */
+    receive(value) {
+      if (this.#state !== "started") {
+        this.close();
+        return null;
+      }
+      const message = parseActivityWorkerMessage(value);
+      if (!message) {
+        this.close();
+        return null;
+      }
+      this.#buttons = activeButtons(message.view);
+      return message.view;
+    }
+    /** Only the most recently accepted render can authorize button routing.
+     * A host must still validate its own authorization and rate limits. */
+    press(id) {
+      return this.#state === "started" && this.#buttons.has(id) ? { kind: "event", id, action: "press" } : null;
+    }
+    isClosed() {
+      return this.#state === "closed";
+    }
+    close() {
+      this.#state = "closed";
+      this.#buttons.clear();
+    }
+  };
   var ActivityViewBuilder = class _ActivityViewBuilder {
     #layout;
     #children = [];
@@ -244,14 +305,7 @@
       const message = parseActivityWorkerMessage({ kind: "render", view: view instanceof ActivityViewBuilder ? view.build() : view });
       if (!message)
         throw new Error("invalid_activity_view");
-      const buttons = /* @__PURE__ */ new Set();
-      function visit(node) {
-        if (node.type === "button" && !node.disabled)
-          buttons.add(node.id);
-        else if (node.type === "stack" || node.type === "row")
-          node.children.forEach(visit);
-      }
-      visit(message.view);
+      const buttons = activeButtons(message.view);
       this.#port.postMessage(message);
       this.#buttons = buttons;
       return this;
@@ -301,7 +355,8 @@
   var activityWorker = Object.freeze({
     runtime: ACTIVITY_WORKER_RUNTIME,
     view: (layout = "stack") => new ActivityViewBuilder(layout),
-    createApp: (port, options) => new ActivityWorkerApp(port, options)
+    createApp: (port, options) => new ActivityWorkerApp(port, options),
+    createViewSession: (context) => new ActivityWorkerViewSession(context)
   });
   var activity_worker_default = activityWorker;
 
@@ -501,6 +556,45 @@
     }
     return Object.freeze({ getDefinition, list: () => list, read });
   }
+  var ACTIVITY_ACHIEVEMENT_LIMIT = 100;
+  function createRuleCatalog(metadata, rules) {
+    if (!Array.isArray(metadata) || metadata.length < 1 || metadata.length > ACTIVITY_ACHIEVEMENT_LIMIT) {
+      throw new RangeError("invalid_activity_achievement_catalog");
+    }
+    const entries = /* @__PURE__ */ new Map();
+    const ruleMap = record(rules);
+    if (!ruleMap)
+      throw new TypeError("invalid_achievement_rules");
+    const definitions = Object.freeze(Array.from(metadata).map((item) => defineActivityAchievement(item)));
+    const ids = definitions.map((definition) => definition.id);
+    if (new Set(ids).size !== ids.length)
+      throw new TypeError("duplicate_achievement_id");
+    if (!exact(ruleMap, ids) || !Object.values(ruleMap).every((value) => typeof value === "function")) {
+      throw new TypeError("invalid_achievement_rules");
+    }
+    for (const definition of definitions) {
+      entries.set(definition.id, Object.freeze({ definition, calculate: rules[definition.id] }));
+    }
+    function evaluateOne(id, evidence) {
+      const entry = entries.get(id);
+      if (!entry)
+        throw new RangeError("unknown_achievement_id");
+      const calculate = entry.calculate;
+      const proposed = calculate(evidence);
+      const explicit = typeof proposed === "object" && proposed !== null ? record(proposed) : null;
+      if (typeof proposed === "object" && (!explicit || !exact(explicit, ["progress", "unlocked"]) || typeof explicit["unlocked"] !== "boolean")) {
+        throw new TypeError("invalid_achievement_condition_result");
+      }
+      const progress = checkedProgress(explicit ? explicit["progress"] : proposed === true ? entry.definition.progress.target : proposed === false ? 0 : proposed, entry.definition.progress);
+      const completed = progress === entry.definition.progress.target;
+      return Object.freeze({ id, progress, completed, unlocked: explicit ? explicit["unlocked"] : completed });
+    }
+    return Object.freeze({
+      listDefinitions: () => definitions,
+      evaluateOne,
+      evaluate: (evidence) => Object.freeze(definitions.map(({ id }) => evaluateOne(id, evidence)))
+    });
+  }
   function checkedId(value) {
     if (!isSlug(value))
       throw new TypeError("invalid_achievement_id");
@@ -637,6 +731,7 @@
     define: defineAchievement,
     newAchievement: (id) => new AchievementBuilder(id),
     catalog: createAchievementCatalog,
+    createRuleCatalog,
     localize: localizeAchievementText,
     scopes: ACHIEVEMENT_SCOPES,
     connectHost: connectScopedAchievementHost
@@ -679,6 +774,9 @@
 
   // src/frontier-achievements.ts
   var FRONTIER_MEDAL_RANK = Object.freeze({ none: 0, bronze: 1, silver: 2, gold: 3 });
+  function isFrontierAchievementTier(value) {
+    return typeof value === "string" && Object.hasOwn(FRONTIER_MEDAL_RANK, value);
+  }
   var FRONTIER_ACHIEVEMENT_DEFINITIONS = Object.freeze(
     frontier_achievements_default.map((item) => Object.freeze({
       id: item.id,
@@ -687,9 +785,22 @@
       progress: Object.freeze({ kind: item.progress.kind, target: item.progress.target })
     }))
   );
-  function frontierPortableAchievementIds(tier) {
-    return tier === "none" ? ["frontier-completed"] : ["frontier-completed", `frontier-${tier}`];
-  }
+  var completionTier = (evidence) => evidence.completed === true && isFrontierAchievementTier(evidence.tier) ? evidence.tier : null;
+  var medalRule = (expected) => (evidence) => {
+    const tier = completionTier(evidence);
+    const unlocked = tier !== null && (expected === null || tier === expected);
+    return { progress: unlocked ? 1 : 0, unlocked };
+  };
+  var FRONTIER_ACHIEVEMENT_RULES = Object.freeze({
+    "frontier-race": (evidence) => {
+      const tier = completionTier(evidence);
+      return { progress: tier === null ? 0 : FRONTIER_MEDAL_RANK[tier], unlocked: tier !== null };
+    },
+    "frontier-completed": medalRule(null),
+    "frontier-bronze": medalRule("bronze"),
+    "frontier-silver": medalRule("silver"),
+    "frontier-gold": medalRule("gold")
+  });
 
   // src/race-rules.ts
   var FRONTIER_RUN_MS = 9e5;
@@ -706,6 +817,10 @@
 
   // demo/achievements.ts
   var raceAchievements = achievements_default.catalog(FRONTIER_ACHIEVEMENT_DEFINITIONS);
+  var raceRuleCatalog = achievements_default.createRuleCatalog(
+    FRONTIER_ACHIEVEMENT_DEFINITIONS,
+    FRONTIER_ACHIEVEMENT_RULES
+  );
   function localAchievementReader(readCompletedRaceTimes) {
     return raceAchievements.read({
       async getState(id) {
@@ -714,10 +829,9 @@
         let unlockedAt = null;
         for (const run of completed) {
           const medal = frontierMedal(run.elapsedMs);
-          const reached = id === "frontier-race" ? FRONTIER_MEDAL_RANK[medal] : frontierPortableAchievementIds(medal).includes(id) ? 1 : 0;
-          const unlock = id === "frontier-race" || reached > 0;
-          if (unlock && (unlockedAt === null || reached > progress)) {
-            progress = reached;
+          const proposed = raceRuleCatalog.evaluateOne(id, { completed: true, tier: medal });
+          if (proposed.unlocked && (unlockedAt === null || proposed.progress > progress)) {
+            progress = proposed.progress;
             unlockedAt = new Date(run.completedAt).toISOString();
           }
         }

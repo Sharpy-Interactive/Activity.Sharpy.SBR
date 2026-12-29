@@ -1,7 +1,8 @@
 import achievements from '@sharpichka/sdk/achievements';
-import { FRONTIER_ACHIEVEMENT_DEFINITIONS, FRONTIER_MEDAL_RANK, frontierPortableAchievementIds, } from '../src/frontier-achievements.js';
+import { FRONTIER_ACHIEVEMENT_DEFINITIONS, FRONTIER_ACHIEVEMENT_RULES, } from '../src/frontier-achievements.js';
 import { FRONTIER_RUN_MS, frontierMedal } from '../src/race-rules.js';
 export const raceAchievements = achievements.catalog(FRONTIER_ACHIEVEMENT_DEFINITIONS);
+export const raceRuleCatalog = achievements.createRuleCatalog(FRONTIER_ACHIEVEMENT_DEFINITIONS, FRONTIER_ACHIEVEMENT_RULES);
 /** In-memory demonstration of the read adapter for the real portable catalog.
  * This only projects local completed demo runs. No production identity or grants. */
 export function localAchievementReader(readCompletedRaceTimes) {
@@ -15,10 +16,9 @@ export function localAchievementReader(readCompletedRaceTimes) {
             let unlockedAt = null;
             for (const run of completed) {
                 const medal = frontierMedal(run.elapsedMs);
-                const reached = id === 'frontier-race' ? FRONTIER_MEDAL_RANK[medal] : frontierPortableAchievementIds(medal).includes(id) ? 1 : 0;
-                const unlock = id === 'frontier-race' || reached > 0;
-                if (unlock && (unlockedAt === null || reached > progress)) {
-                    progress = reached;
+                const proposed = raceRuleCatalog.evaluateOne(id, { completed: true, tier: medal });
+                if (proposed.unlocked && (unlockedAt === null || proposed.progress > progress)) {
+                    progress = proposed.progress;
                     unlockedAt = new Date(run.completedAt).toISOString();
                 }
             }

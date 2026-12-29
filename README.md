@@ -1,8 +1,8 @@
-# Frontier race · Sharpy Activity example
+# Steel Ball Run · native source and SDK example
 
 [Русский](README.ru.md) · [Developer guide](docs/wiki/English.md)
 
-A standalone, original checkpoint-race example inspired by the established Sharpy race activity. It demonstrates the public Activities and Achievements SDKs pinned to npm 0.7.0. It is not the production activity, does not reproduce its story or artwork, and has no access to its host, locations, user sessions, ranking database or secrets.
+This is the public canonical source for the real Sharpy Steel Ball Run rules, session, and native presentation, plus a separate isolated checkpoint-race example. Both use the public SDK contract; the runnable example pins npm `@sharpichka/sdk@0.8.0` and uses only local state. The production integration still requires explicit trusted host adapters for semantic DOM anchors, authenticated operations, and grants. Importing the example's Git artifact does not replace the real native activity or authorize production rewards.
 
 ## Run
 
@@ -19,7 +19,7 @@ Open http://127.0.0.1:4174 for the local interactive preview. Accept the contrac
 
 ## Immutable static package
 
-`npm run artifact` compiles a **single classic Worker bundle** from the pinned SDK 0.7.0, with no runtime imports. `sharpy.activity.package.json` contains exactly two files: `dist/worker/activity.js` and an inert `worker/document.html`, with MIME, size, SHA-256, and the SDK worker runtime marker. The generated `sdk/` modules are copied byte-for-byte for the separate localhost demo; do not edit them. A compatible Sharpy admin host can stage/review this package and explicitly preview it when the reviewed-worker preview gate is enabled. Public launch remains blocked; no server build, credential or award authority is granted.
+`npm run artifact` compiles a **single classic Worker bundle** from the pinned SDK 0.8.0, with no runtime imports. `sharpy.activity.package.json` contains exactly two files: `dist/worker/activity.js` and an inert `worker/document.html`, with MIME, size, SHA-256, and the SDK worker runtime marker. The generated `sdk/` modules are copied byte-for-byte for the separate localhost demo; do not edit them. A compatible Sharpy admin host can stage/review this package and explicitly preview it when the reviewed-worker preview gate is enabled. Public launch remains blocked; no server build, credential or award authority is granted.
 
 ## Integration boundaries
 
@@ -30,10 +30,24 @@ Open http://127.0.0.1:4174 for the local interactive preview. Accept the contrac
 - `worker/activity.ts`: SDK Worker app with local race, bounded host-rendered buttons and read-only achievements. `dist/worker/activity.js` is the manifest entrypoint; `dist/demo/activity.js` stays the localhost demo adapter. Commit refreshed artifacts together with source changes.
 - Git import is restricted to approved immutable organization commits. Metadata approval is separate from artifact approval; reviewed-worker preview is admin-only and off by default. The native production activity still uses its authenticated host integration. The separate Worker has local state only.
 
-The MIT license covers only this example's code and original assets, not any other Sharpy project or third-party intellectual property. No third-party art, videos, music or lore are distributed here.
+The MIT license covers this repository's code and original assets, not any other Sharpy project or third-party intellectual property. No third-party art, videos, music or lore are distributed here.
 
 The production session transition model `src/native/browser/frontier-session.ts` is also public. Each instance accepts a typed trusted host transport, clock, cancellable schedule and authentication-failure predicate. It retains existing progress, reveals and whispers, and does not import React, DOM globals or the platform API. Owner is an opaque local session key, not sent through transport. The host remains responsible for authorization, signed race cooldowns, tokens, persistence and grants; no run IDs or reveal tokens are exposed to the reviewed preview Worker.
 
-The **real catalog** lives in `src/frontier-achievements.json`: five portable definitions, localized titles/descriptions and counter targets. Edit that JSON, not the generated `achievements` field of `sharpy.activity.json`; `npm run artifact` deterministically copies the catalog into the reviewed manifest. TypeScript in `src/frontier-achievements.ts`, `src/race-rules.ts` and `src/native/server/frontier-achievement-declaration.ts` contains the actual branching rules. The first valid finish unlocks the global race achievement even with no medal (progress 0/3); bronze, silver and gold are ranks 1–3, only a strictly improved rank updates the native record, and each event medal achievement requires its exact medal. The nine relics are collectible items, not achievements.
+The **real catalog** lives in `src/frontier-achievements.json`: five portable definitions, localized titles/descriptions and counter targets. Edit that JSON, not the generated `achievements` field of `sharpy.activity.json`; `npm run artifact` deterministically copies the catalog into the reviewed manifest. TypeScript in `src/frontier-achievements.ts` declares one condition function per JSON ID; `achievements.createRuleCatalog()` validates and evaluates this exact map in the example. Trusted native evaluation can receive the same SDK evaluator, or use the same pure conditions directly with the existing source-vendored host. `src/race-rules.ts` and `src/native/server/frontier-achievement-declaration.ts` retain the actual timing and verified completion gates. The first valid finish unlocks the global race achievement even with no medal (progress 0/3); bronze, silver and gold are ranks 1–3, only a strictly improved rank updates the native record, and each event medal achievement requires its exact medal. The nine relics are collectible items, not achievements.
 
 The portable example activity's ID remains `frontier-race-example`; its read-only projection is not a real grant. The existing native global storage key `frontier_race` and event collectible keys `frontier_completed`, `frontier_bronze`, `frontier_silver`, `frontier_gold` are mapped only in trusted native server source. The host must authorize the actual race transition and compare-and-set the legacy row before granting or notifying. No storage migration or duplicate grants follow from metadata publication.
+
+## Native operation integration
+
+The activity defines its exact `sbr` operation namespace and types in
+`src/native/browser/frontier-operations.ts`, using the actual published
+`ActivityOperationsClient` type from `@sharpichka/sdk/activity-operations`.
+A trusted host binds the exact authenticated handlers through the SDK; this is
+an in-process API, not an imported worker permission. The native session keeps
+the reveal proof private and exposes only the immutable part/slot projection
+to presentation. No raw proof, session, arbitrary API, or main document access
+is supplied to the isolated Worker.
+
+See [native compatibility ports](docs/NATIVE-FRONTIER.md) and
+[isolated runtime design](docs/wiki/Runtime-design.md).

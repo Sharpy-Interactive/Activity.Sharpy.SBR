@@ -42,26 +42,26 @@ npm run preview
 
 ## Манифест и SDK
 
-Идентификатор публичного примера — `frontier-race-example`; `sbr` и `all` зарезервированы. `schemaVersion: 1` — формат манифеста, `sdkVersion: "1"` — версия контракта хоста. Версия npm-пакета и SHA Git являются отдельными значениями. Значение-заглушка `0.0.0` не доказывает ни установку, ни доступность версии.
+Идентификатор публичного примера — `frontier-race-example`; `sbr` и `all` зарезервированы. `schemaVersion: 2` — формат манифеста, `sdkVersion: "1"` — версия контракта хоста. Версия npm-пакета и SHA Git являются отдельными значениями. Значение-заглушка `0.0.0` не доказывает ни установку, ни доступность версии.
 
-Поля: `schemaVersion`, `id`, `name`, `description`, `sdkVersion`, `entrypoint`, `views`, необязательное `immersiveViews`, `requiresAccount`, `availability`. Название и описание содержат локали `en`, `ru`, `uk`, `be`. `entrypoint` — относительный путь к `.js`/`.mjs`, без URL, выхода из каталога или символьной ссылки. Представления — уникальные идентификаторы в нижнем регистре, обязательное `overview`, immersive-представления — подмножество общего списка. Доступность — постоянная `{kind:"permanent"}` или сезонная с UTC-датами `startsAt` и `endsAt`, начало строго раньше окончания. Манифест — декларация, а не разрешение.
+Поля: `schemaVersion`, `id`, `name`, `description`, `sdkVersion`, `entrypoint`, `views`, необязательные `immersiveViews`, `scopeJustifications`, `network`, `achievements`, обязательные `scopes` и `availability`. Название и описание содержат локали `en`, `ru`, `uk`, `be`. `entrypoint` — относительный путь к `.js`/`.mjs`, без URL, выхода из каталога или символьной ссылки. Представления — уникальные идентификаторы в нижнем регистре, обязательное `overview`, immersive-представления — подмножество общего списка. Доступность — постоянная `{kind:"permanent"}` или сезонная с UTC-датами `startsAt` и `endsAt`, начало строго раньше окончания. Манифест — декларация, а не разрешение.
 
 ```ts
-import { sharpy } from '@sharpichka/sdk/activities';
+import activities from '@sharpichka/sdk/activities';
 import { readFile } from 'node:fs/promises';
 
 const raw = JSON.parse(await readFile('sharpy.activity.json', 'utf8'));
-const activity = sharpy.activities.openManifest(raw);
+const activity = activities.openManifest(raw);
 console.log(activity.getId(), activity.getName('ru'));
 console.log(activity.getViews(), activity.getAvailability());
 console.log(activity.isAvailable(false));
 ```
 
-`sharpy.activities.newActivity(id)` возвращает построитель: `setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setScopes`, `setPermanent` или `setSeasonal`, `build`. `openManifest()` проверяет JSON, не запуская точку входа. `tryOpenManifest()` вернёт null при ошибке. `toJSON()` возвращает копию данных.
+`activities.newActivity(id)` возвращает построитель: `setName`, `setDescription`, `setEntrypoint`, `setViews`, `setImmersiveViews`, `setScopes`, `setPermanent` или `setSeasonal`, `build`. `openManifest()` проверяет JSON, не запуская точку входа. `tryOpenManifest()` вернёт null при ошибке. `toJSON()` возвращает копию данных.
 
-### Достижения и сетевые декларации (SDK 0.7.0)
+### Достижения и сетевые декларации (SDK 0.8.0)
 
-Пример использует опубликованный пакет `@sharpichka/sdk@0.7.0`. Локальный предпросмотр показывает эти API без подключения к боевому хосту. Точную версию смотри в `package-lock.json`.
+Пример использует опубликованный пакет `@sharpichka/sdk@0.8.0`. Локальный предпросмотр показывает эти API без подключения к боевому хосту. Точную версию смотри в `package-lock.json`.
 
 ```ts
 import achievements from '@sharpichka/sdk/achievements';
@@ -82,9 +82,31 @@ console.log(await reader.isUnlocked('frontier-race')); // true: finished without
 
 Редактируемые декларации находятся в `src/frontier-achievements.json`; сборка переносит их в манифест для проверки. Условия реализованы в TypeScript: финиш без медали разблокирует достижение с рангом 0, ранги 1–3 соответствуют бронзе/серебру/золоту; отдельное медальное достижение требует конкретную медаль, а реликвии остаются предметами. Доверенный серверный вычислитель получает подтвержденные сведения, но сам ничего не сохраняет и не выдает. Демо рассчитывает только локальную историю.
 
+Одни и те же JSON-определения и TS-условия используются в проверяемом
+каталоге правил SDK:
+
+```ts
+import achievements from '@sharpichka/sdk/achievements';
+import {
+  FRONTIER_ACHIEVEMENT_DEFINITIONS, FRONTIER_ACHIEVEMENT_RULES,
+  type FrontierRuleEvidence, type FrontierAchievementId,
+} from '../../src/frontier-achievements.js';
+
+const rules = achievements.createRuleCatalog<FrontierRuleEvidence, FrontierAchievementId>(
+  FRONTIER_ACHIEVEMENT_DEFINITIONS, FRONTIER_ACHIEVEMENT_RULES,
+);
+const proposal = rules.evaluateOne('frontier-race', { completed: true, tier: 'none' });
+console.log(proposal.progress, proposal.unlocked); // 0, true
+```
+
+Реальный контракт операций SBR подключается доверенным хостом к конкретным
+обработчикам через `@sharpichka/sdk/activity-operations`. Это отдельный
+внутрипроцессный механизм, который не выдаётся стороннему worker. Изолированный
+пример по-прежнему хранит только локальное состояние.
+
 Адаптер чтения не выдаёт достижений. `connectHost()` предназначен для доверенных адаптеров; мутации требуют отдельной авторизации на хосте, идентификаторов операций и идемпотентного хранения. Локальное достижение порога не выдаёт автоматически достижения платформы.
 
-SDK Activities 0.7 описывает необязательное поле `network`, как у Panels: `images`, `media`, `http` с точным `url` и списком разрешённых `methods` (`GET`, `POST`). По умолчанию сеть отсутствует. `builder.setNetwork({images: [], media: [], http: []})` задаёт декларацию, `activity.getNetwork()` возвращает безопасную копию. Фрагмент манифеста:
+SDK Activities 0.8 описывает необязательное поле `network`, как у Panels: `images`, `media`, `http` с точным `url` и списком разрешённых `methods` (`GET`, `POST`). По умолчанию сеть отсутствует. `builder.setNetwork({images: [], media: [], http: []})` задаёт декларацию, `activity.getNetwork()` возвращает безопасную копию. Фрагмент манифеста:
 
 ```json
 {"network":{"images":[],"media":[],"http":[]}}
@@ -92,12 +114,12 @@ SDK Activities 0.7 описывает необязательное поле `net
 
 Совместимый хост отдельно проверяет и модерирует точные HTTPS-адреса и методы. Декларация сама по себе не разрешает fetch, загрузку скриптов, медиа или доступ к пользовательским данным. Публичный запуск пока закрыт; необязательный административный предпросмотр Worker принимает только пустые сетевые списки.
 
-## Контракт Worker (SDK 0.7)
+## Контракт Worker (SDK 0.8)
 
 Маркер runtime находится в `sharpy.activity.package.json`, а не в манифесте активности v1. Собери один классический Worker и передай на проверку его точные байты. Хост передаёт только ID активности и заявленное представление; отображай ограниченное дерево элементов, обрабатывай кнопки и не используй клиентский прогресс для выдачи реальных наград.
 
 ```ts
-import { sharpy, type ActivityWorkerTransport } from '@sharpichka/sdk/activities';
+import worker, { type ActivityWorkerTransport } from '@sharpichka/sdk/activity-worker';
 
 const scope = self as unknown as {
   postMessage(data: unknown): void;
@@ -108,7 +130,6 @@ const port: ActivityWorkerTransport = {
   onmessage: null,
 };
 scope.addEventListener('message', event => port.onmessage?.(event));
-const worker = sharpy.activities.worker;
 worker.createApp(port, {
   onInit(context, app) {
     app.render(worker.view().addHeading(context.activityId).addButton('start', 'Старт'));
@@ -133,7 +154,7 @@ worker.createApp(port, {
 
 ## Изолированный Worker и оставшийся публичный запуск
 
-Изолированный предпросмотр реализован как необязательный путь для администратора, а не публичная публикация. Worker использует `sharpy.activities.worker.createApp` и декларативные элементы интерфейса хоста; сеть, DOM и продакшен-начисления недоступны. Общий публичный жизненный цикл и доверенный адаптер прогресса остаются следующим этапом. Подробнее: [архитектура запуска](Runtime-design-ru.md).
+Изолированный предпросмотр реализован как необязательный путь для администратора, а не публичная публикация. Worker использует `worker.createApp` и декларативные элементы интерфейса хоста; сеть, DOM и продакшен-начисления недоступны. Общий публичный жизненный цикл и доверенный адаптер прогресса остаются следующим этапом. Подробнее: [архитектура запуска](Runtime-design-ru.md).
 
 ## Проверки и лицензия
 

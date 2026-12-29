@@ -1,4 +1,5 @@
 import { exact, utcTime, record as plainRecord } from './core.js';
+import { isPanelProjectionScope, parsePanelProjection } from './panel-projections.js';
 import { BROKER_SCOPES } from './panel-scopes.js';
 function isBrokerScope(value) { return BROKER_SCOPES.some(scope => scope === value); }
 const encoder = new TextEncoder();
@@ -175,6 +176,8 @@ export function runtimeScopeResponse(value, scope) {
     const data = record(envelope['data']);
     if (!data)
         return null;
+    if (isPanelProjectionScope(scope))
+        return parsePanelProjection(scope, data);
     const count = (value) => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
     const bounded = (value, length) => typeof value === 'string' && value.length <= length;
     if (scope === 'profile:connected-platforms:read') {

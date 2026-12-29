@@ -1,4 +1,4 @@
-import { frontierAchievementDefinition, frontierPortableAchievementIds, isFrontierAchievementTier } from '../../frontier-achievements.js';
+import { frontierAchievementDefinition, frontierPortableAchievementIds, isFrontierAchievementTier, type FrontierRuleEvaluator } from '../../frontier-achievements.js';
 
 export const FRONTIER_EVENT_KEY = 'steel_ball_run';
 export const FRONTIER_EVENT_TITLE = 'Steel Ball Run';
@@ -24,10 +24,10 @@ export const FRONTIER_RELICS = [
 export function frontierRelicKey(part:string):string|null {
   return FRONTIER_RELICS.some(([key])=>key===part)?'frontier_relic_'+part:null;
 }
-export function frontierCompletionKeys(medal:string):string[] {
+export function frontierCompletionKeys(medal:string, evaluate?: FrontierRuleEvaluator):string[] {
   // Legacy reconciliation of a completed row grants completion even if its old
   // medal was absent/invalid; it never grants an invalid medal.
-  return frontierPortableAchievementIds(isFrontierAchievementTier(medal) ? medal : 'none')
+  return frontierPortableAchievementIds(isFrontierAchievementTier(medal) ? medal : 'none', evaluate)
     .filter((id): id is keyof typeof EVENT_KEYS => Object.hasOwn(EVENT_KEYS, id))
     .map(id => EVENT_KEYS[id]);
 }

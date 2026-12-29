@@ -1,9 +1,9 @@
 import { ACTIVITY_SCOPES, SENSITIVE_ACTIVITY_SCOPES, effectiveActivityScopes, parseActivityScopes, parseActivityScopeJustifications } from './activity-scopes.js';
-import { defineActivityAchievement } from './achievements.js';
+import { ACTIVITY_ACHIEVEMENT_LIMIT, defineActivityAchievement } from './achievements.js';
 import { parseRuntimeNetwork } from './panel-wire.js';
 import { SDK_VERSION, exact, isSlug, localeText, record, utcTime } from './core.js';
 const ACTIVITY_MANIFEST_PATH = 'sharpy.activity.json';
-export const ACTIVITY_ACHIEVEMENT_LIMIT = 100;
+export { ACTIVITY_ACHIEVEMENT_LIMIT } from './achievements.js';
 export function parseActivityAchievements(input) {
     if (!Array.isArray(input) || input.length < 1 || input.length > ACTIVITY_ACHIEVEMENT_LIMIT)
         return null;

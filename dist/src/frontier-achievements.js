@@ -21,7 +21,30 @@ export function frontierAchievementDefinition(id) {
         throw new Error('frontier_achievement_definition_missing');
     return definition;
 }
+const completionTier = (evidence) => evidence.completed === true && isFrontierAchievementTier(evidence.tier) ? evidence.tier : null;
+const medalRule = (expected) => (evidence) => {
+    const tier = completionTier(evidence);
+    const unlocked = tier !== null && (expected === null || tier === expected);
+    return { progress: unlocked ? 1 : 0, unlocked };
+};
+export const FRONTIER_ACHIEVEMENT_RULES = Object.freeze({
+    'frontier-race': (evidence) => {
+        const tier = completionTier(evidence);
+        return { progress: tier === null ? 0 : FRONTIER_MEDAL_RANK[tier], unlocked: tier !== null };
+    },
+    'frontier-completed': medalRule(null),
+    'frontier-bronze': medalRule('bronze'),
+    'frontier-silver': medalRule('silver'),
+    'frontier-gold': medalRule('gold'),
+});
+/** Compatibility for hosts that vendor this pure source: exactly the same
+ * condition functions as SDK createRuleCatalog, without a runtime npm import. */
+export const evaluateFrontierRule = (id, evidence) => FRONTIER_ACHIEVEMENT_RULES[id](evidence);
 /** Finish always counts; a medal awards only that exact medal, not lower ones. */
-export function frontierPortableAchievementIds(tier) {
-    return tier === 'none' ? ['frontier-completed'] : ['frontier-completed', `frontier-${tier}`];
+export function frontierPortableAchievementIds(tier, evaluate = evaluateFrontierRule) {
+    return ['frontier-completed', 'frontier-bronze', 'frontier-silver', 'frontier-gold']
+        .filter(id => {
+        const proposed = evaluate(id, { completed: true, tier });
+        return proposed.unlocked === true && proposed.progress === 1;
+    });
 }

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import activityOperations from '@sharpichka/sdk/activity-operations';
 import { FRONTIER_NATIVE_ACTIVITY_ID, createFrontierNativeOperations } from '../dist/src/native/browser/frontier-operations.js';
 import { createFrontierSession } from '../dist/src/native/browser/frontier-session.js';
 
@@ -18,7 +19,8 @@ test('app contract maps real session and result operations through a bound host 
     assemble:{...run,status:'completed',medal:'gold'}, abandon:{withdrawn:true},
     leaderboard:[],rank:{rank:null,racers:0},history:[run]
   };
-  const ops=createFrontierNativeOperations({getNamespace:()=>FRONTIER_NATIVE_ACTIVITY_ID,invoke:async(key,input)=>{calls.push([key,input]);return outputs[key];}});
+  const handlers=Object.fromEntries(Object.keys(outputs).map(key=>[key,async input=>{calls.push([key,input]);return outputs[key];}]));
+  const ops=createFrontierNativeOperations(activityOperations.bind(FRONTIER_NATIVE_ACTIVITY_ID, handlers));
   assert.equal(FRONTIER_NATIVE_ACTIVITY_ID,'sbr');
   assert(Object.isFrozen(ops) && Object.isFrozen(ops.transport));
   const session=createFrontierSession({transport:ops.transport,now:()=>clock,schedule:()=>()=>{},isAuthFailure:()=>false});
@@ -47,13 +49,13 @@ test('app contract maps real session and result operations through a bound host 
 
 test('host errors remain authoritative without client-side fallback or success synthesis', async () => {
   const denial=Error('denied-by-host');
-  const ops=createFrontierNativeOperations({getNamespace:()=>FRONTIER_NATIVE_ACTIVITY_ID,invoke:async()=>{throw denial;}});
+  const ops=createFrontierNativeOperations(activityOperations.bind(FRONTIER_NATIVE_ACTIVITY_ID,{start:async()=>{throw denial;},leaderboard:async()=>{throw denial;}}));
   await assert.rejects(ops.transport.start(), error=>error===denial);
   await assert.rejects(ops.leaderboard(),error=>error===denial);
 });
 
 test('a different namespace is rejected before any operation can be sent', () => {
   let invoked=false;
-  assert.throws(()=>createFrontierNativeOperations({getNamespace:()=> 'other',invoke:async()=>{invoked=true;}}),/namespace_mismatch/);
+  assert.throws(()=>createFrontierNativeOperations(activityOperations.bind('other',{start:async()=>{invoked=true;}})),/namespace_mismatch/);
   assert.equal(invoked,false);
 });

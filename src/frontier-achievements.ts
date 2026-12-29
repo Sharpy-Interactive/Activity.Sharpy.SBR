@@ -34,7 +34,47 @@ export function frontierAchievementDefinition<Id extends FrontierAchievementId>(
   return definition as FrontierDefinition<Id>;
 }
 
+/** TypeScript conditions corresponding exactly to the five JSON declarations.
+ * The caller supplies verified completion evidence, never authority or an award. */
+export interface FrontierRuleEvidence {
+  readonly completed: boolean;
+  readonly tier: FrontierAchievementTier | null;
+}
+export interface FrontierRuleProposal {
+  readonly progress: number;
+  readonly unlocked: boolean;
+}
+export type FrontierRuleEvaluator = (id: FrontierAchievementId, evidence: Readonly<FrontierRuleEvidence>) => FrontierRuleProposal;
+
+const completionTier = (evidence: Readonly<FrontierRuleEvidence>): FrontierAchievementTier | null =>
+  evidence.completed === true && isFrontierAchievementTier(evidence.tier) ? evidence.tier : null;
+const medalRule = (expected: FrontierAchievementTier | null) => (evidence: Readonly<FrontierRuleEvidence>): FrontierRuleProposal => {
+  const tier = completionTier(evidence);
+  const unlocked = tier !== null && (expected === null || tier === expected);
+  return { progress: unlocked ? 1 : 0, unlocked };
+};
+export const FRONTIER_ACHIEVEMENT_RULES = Object.freeze({
+  'frontier-race': (evidence: Readonly<FrontierRuleEvidence>): FrontierRuleProposal => {
+    const tier = completionTier(evidence);
+    return { progress: tier === null ? 0 : FRONTIER_MEDAL_RANK[tier], unlocked: tier !== null };
+  },
+  'frontier-completed': medalRule(null),
+  'frontier-bronze': medalRule('bronze'),
+  'frontier-silver': medalRule('silver'),
+  'frontier-gold': medalRule('gold'),
+} satisfies Readonly<Record<FrontierAchievementId, (evidence: Readonly<FrontierRuleEvidence>) => FrontierRuleProposal>>);
+
+/** Compatibility for hosts that vendor this pure source: exactly the same
+ * condition functions as SDK createRuleCatalog, without a runtime npm import. */
+export const evaluateFrontierRule: FrontierRuleEvaluator = (id, evidence) => FRONTIER_ACHIEVEMENT_RULES[id](evidence);
+
 /** Finish always counts; a medal awards only that exact medal, not lower ones. */
-export function frontierPortableAchievementIds(tier: FrontierAchievementTier): readonly FrontierAchievementId[] {
-  return tier === 'none' ? ['frontier-completed'] : ['frontier-completed', `frontier-${tier}`];
+export function frontierPortableAchievementIds(
+  tier: FrontierAchievementTier, evaluate: FrontierRuleEvaluator = evaluateFrontierRule,
+): readonly FrontierAchievementId[] {
+  return (['frontier-completed', 'frontier-bronze', 'frontier-silver', 'frontier-gold'] as const)
+    .filter(id => {
+      const proposed = evaluate(id, { completed: true, tier });
+      return proposed.unlocked === true && proposed.progress === 1;
+    });
 }

@@ -1,6 +1,7 @@
 import {
   FRONTIER_ACHIEVEMENT_DEFINITIONS, frontierAchievementDefinition, FRONTIER_MEDAL_RANK,
-  isFrontierAchievementTier, type FrontierAchievementTier,
+  isFrontierAchievementTier, frontierAchievementTierFromRank, evaluateFrontierRule,
+  type FrontierAchievementTier, type FrontierRuleEvaluator,
 } from '../../frontier-achievements.js';
 import { frontierCompletionKeys } from './frontier-collectible-rules.js';
 
@@ -50,12 +51,25 @@ export interface FrontierCompletionDecision {
  * authority before calling this pure helper. A proposal is not permission:
  * the host must compare-and-set the current row and notify only its winner.
  */
-export function evaluateFrontierCompletion(evidence: FrontierCompletionEvidence, currentTier: unknown): FrontierCompletionDecision | null {
+export function evaluateFrontierCompletion(
+  evidence: FrontierCompletionEvidence,
+  currentTier: unknown,
+  evaluate: FrontierRuleEvaluator = evaluateFrontierRule,
+): FrontierCompletionDecision | null {
   const { status, medal, findingsCount, finishedAt } = evidence;
   if (status !== 'completed' || findingsCount !== 9 || !isFrontierAchievementTier(medal) ||
       !(finishedAt instanceof Date) || !Number.isFinite(finishedAt.getTime()) ||
       (currentTier !== null && !isFrontierAchievementTier(currentTier))) return null;
-  const progress = FRONTIER_MEDAL_RANK[medal];
+  // A trusted host may supply the generic SDK's validated catalog evaluator.
+  // Its proposal must still represent this exact server-verified medal tier.
+  const proposal = evaluate('frontier-race', { completed: true, tier: medal });
+  if (proposal.unlocked !== true || frontierAchievementTierFromRank(proposal.progress) !== medal) return null;
+  const progress = proposal.progress;
+  const collectibleKeys = frontierCompletionKeys(medal, evaluate);
+  // A miswired catalog must fail closed instead of changing legacy entitlement.
+  // Both projections are derived from the same pure rule map.
+  const legacyKeys = frontierCompletionKeys(medal);
+  if (collectibleKeys.length !== legacyKeys.length || collectibleKeys.some((key, index) => key !== legacyKeys[index])) return null;
   return Object.freeze({
     global: Object.freeze({
       storageKey: 'frontier_race',
@@ -69,6 +83,6 @@ export function evaluateFrontierCompletion(evidence: FrontierCompletionEvidence,
       notificationTitle: `Frontier · ${medal}`,
       achievedAt: new Date(finishedAt.getTime()),
     }),
-    collectibleKeys: Object.freeze(frontierCompletionKeys(medal)),
+    collectibleKeys: Object.freeze(collectibleKeys),
   });
 }
