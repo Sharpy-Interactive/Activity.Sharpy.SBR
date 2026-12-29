@@ -2,7 +2,7 @@
 
 [Русский](README.ru.md) · [Developer guide](docs/wiki/English.md)
 
-A standalone, original checkpoint-race example inspired by the established Sharpy race activity. It demonstrates the public Activities and Achievements SDKs pinned to npm 0.5.0. It is not the production activity, does not reproduce its story or artwork, and has no access to its host, locations, user sessions, ranking database or secrets.
+A standalone, original checkpoint-race example inspired by the established Sharpy race activity. It demonstrates the public Activities and Achievements SDKs pinned to npm 0.6.0. It is not the production activity, does not reproduce its story or artwork, and has no access to its host, locations, user sessions, ranking database or secrets.
 
 ## Run
 
@@ -15,11 +15,11 @@ npm run demo
 npm run preview
 ```
 
-Open http://127.0.0.1:4174 for the local interactive preview. Accept the contract, collect nine numbered demonstration checkpoints within 15 minutes, and watch the local race history. Clues become easier every 20 seconds. The mock host keeps state in memory only. The sample displays two achievement counters (first finish and three finishes) through a read-only SDK catalog. There are no external requests or permissions; the preview server binds only to localhost and serves a fixed file allowlist.
+Open http://127.0.0.1:4174 for the local interactive preview. Accept the contract, collect nine numbered demonstration checkpoints within 15 minutes, and watch the local race history. Clues become easier every 20 seconds. The mock host keeps state in memory only. The sample displays two achievement counters (first finish and three finishes) through a read-only SDK catalog. There are no external requests or effective platform permissions; the preview server binds only to localhost and serves a fixed file allowlist.
 
 ## Immutable static package
 
-`npm run artifact` compiles a **single classic Worker bundle** from the pinned SDK 0.5.0, with no runtime imports. `sharpy.activity.package.json` contains exactly two files: `dist/worker/activity.js` and an inert `worker/document.html`, with MIME, size, SHA-256, and the SDK worker runtime marker. The generated `sdk/` modules are copied byte-for-byte for the separate localhost demo; do not edit them. A compatible Sharpy admin host can stage/review this package and explicitly preview it when the reviewed-worker preview gate is enabled. Public launch remains blocked; no server build, credential or award authority is granted.
+`npm run artifact` compiles a **single classic Worker bundle** from the pinned SDK 0.6.0, with no runtime imports. `sharpy.activity.package.json` contains exactly two files: `dist/worker/activity.js` and an inert `worker/document.html`, with MIME, size, SHA-256, and the SDK worker runtime marker. The generated `sdk/` modules are copied byte-for-byte for the separate localhost demo; do not edit them. A compatible Sharpy admin host can stage/review this package and explicitly preview it when the reviewed-worker preview gate is enabled. Public launch remains blocked; no server build, credential or award authority is granted.
 
 ## Integration boundaries
 
@@ -33,3 +33,5 @@ Open http://127.0.0.1:4174 for the local interactive preview. Accept the contrac
 The MIT license covers only this example's code and original assets, not any other Sharpy project or third-party intellectual property. No third-party art, videos, music or lore are distributed here.
 
 The production session transition model `src/native/browser/frontier-session.ts` is also public. Each instance accepts a typed trusted host transport, clock, cancellable schedule and authentication-failure predicate. It retains existing progress, reveals and whispers, and does not import React, DOM globals or the platform API. Owner is an opaque local session key, not sent through transport. The host remains responsible for authorization, signed race cooldowns, tokens, persistence and grants; no run IDs or reveal tokens are exposed to the reviewed preview Worker.
+
+The v2 example manifest declares only account launch and its own two local achievement definitions, self progress and unlock. Its exact sensitive-scope explanations are reviewed metadata, not grants; the Worker never reads or writes real user progress. No all-activity or authorized-other-user scopes are requested. The separate first-party declaration `src/native/server/frontier-achievement-declaration.ts` preserves the existing portable `frontier-race` slug → stored `frontier_race` key, medal-rank target and completion-without-medal semantics; it is not included in the example Worker. The host must explicitly bind it to the existing protected race transaction and preserve collectible reward keys. Do not register a new achievement or migrate records merely because this declaration exists.

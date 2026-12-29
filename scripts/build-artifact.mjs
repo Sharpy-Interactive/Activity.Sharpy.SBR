@@ -11,8 +11,8 @@ const metadata = JSON.parse(await read('sharpy.activity.json'));
 const activity = sharpy.activities.openManifest(metadata);
 const sdk = JSON.parse(await read('node_modules/@sharpichka/sdk/package.json'));
 const lock = JSON.parse(await read('package-lock.json'));
-if (sdk.version !== '0.5.0' || lock.packages['node_modules/@sharpichka/sdk'].version !== sdk.version) throw Error('SDK dependency must match the pinned registry release');
-const sdkFiles = ['activities','activity-worker','achievements','core','panel-wire','panel-scopes'];
+if (sdk.version !== '0.6.0' || lock.packages['node_modules/@sharpichka/sdk'].version !== sdk.version) throw Error('SDK dependency must match the pinned registry release');
+const sdkFiles = ['activities','activity-scopes','activity-worker','achievements','core','panel-wire','panel-scopes'];
 await mkdir(new URL('../sdk/',import.meta.url), {recursive:true});
 // Generated browser modules come from the pinned SDK package, not copied
 // source edits. They are checked in as immutable artifact assets only.

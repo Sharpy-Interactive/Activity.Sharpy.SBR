@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "frontier-race-example",
   "name": {
     "en": "Frontier race",
@@ -22,7 +22,6 @@
   "immersiveViews": [
     "contract"
   ],
-  "requiresAccount": true,
   "availability": {
     "kind": "permanent"
   },
@@ -30,5 +29,50 @@
     "images": [],
     "media": [],
     "http": []
-  }
+  },
+  "scopes": [
+    "activity:launch:account",
+    "achievements:definitions:read:activity",
+    "achievements:definitions:create:activity",
+    "achievements:progress:read:self",
+    "achievements:progress:write:self",
+    "achievements:unlock"
+  ],
+  "scopeJustifications": {
+    "achievements:definitions:create:activity": "Declare this activity’s two reviewed, activity-owned completion counters.",
+    "achievements:progress:write:self": "Record the signed-in player’s own verified completed runs only through an authorized host; this demo only updates local memory.",
+    "achievements:unlock": "Unlock the signed-in player’s own completion counters only after host verification; the isolated demo has no grant authority."
+  },
+  "achievements": [
+    {
+      "id": "first-race",
+      "title": {
+        "en": "First finish",
+        "ru": "Первый финиш"
+      },
+      "description": {
+        "en": "Complete one local race",
+        "ru": "Завершите один локальный забег"
+      },
+      "progress": {
+        "kind": "counter",
+        "target": 1
+      }
+    },
+    {
+      "id": "three-races",
+      "title": {
+        "en": "Experienced racer",
+        "ru": "Опытный гонщик"
+      },
+      "description": {
+        "en": "Complete three local races",
+        "ru": "Завершите три локальных забега"
+      },
+      "progress": {
+        "kind": "counter",
+        "target": 3
+      }
+    }
+  ]
 }

@@ -46,6 +46,8 @@
       "ba4b7dfcb719e493fed12d5532b3fbc20b456ffcc555b296d8bcf762acccd577",
     "src/native/browser/ui/use-corpse-magnet.ts":
       "522bee14a214a99e0b131be72d6ee97f6ed7f5a810a95752cba9f741b8e0d3d4",
+    "src/native/server/frontier-achievement-declaration.ts":
+      "85bd3fbb08b41712658912d46bd49d7690aef72094fc716d8264a243ca466c22",
     "src/native/server/frontier-collectible-rules.ts":
       "c64e446863cbb80995404c8be5905ddabf6b688ef20524c32445d548ca0f9a6a",
     "src/native/server/frontier-race-audit.ts":

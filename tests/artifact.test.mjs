@@ -10,10 +10,10 @@ test('artifact inventory binds exactly the single classic SDK worker and inert d
  const inventory=JSON.parse(await read('sharpy.activity.package.json'));
  const manifest=JSON.parse(await read('sharpy.activity.json'));
  assert.equal(inventory.entrypoint,manifest.entrypoint);assert.equal(inventory.document,'worker/document.html');assert.deepEqual(inventory.runtime,sharpy.activities.worker.runtime);
- assert.deepEqual(manifestModule.network,{images:[],media:[],http:[]});assert.equal(manifestModule.id,manifest.id);assert.equal(manifest.requiresAccount,true);assert.equal(manifestModule.requiresAccount,true);assert.equal(sharpy.activities.openManifest(manifestModule).isAvailable(false),false);
+ assert.deepEqual(manifestModule.network,{images:[],media:[],http:[]});assert.equal(manifestModule.id,manifest.id);assert.equal(manifest.schemaVersion,2);assert.equal(manifestModule.schemaVersion,2);assert(!('requiresAccount' in manifestModule));assert.deepEqual(manifestModule.scopes,manifest.scopes);assert.deepEqual(manifestModule.achievements,manifest.achievements);assert.equal(sharpy.activities.openManifest(manifestModule).isAvailable(false),false);
  assert.deepEqual(inventory.files.map(file=>file.path),['dist/worker/activity.js','worker/document.html']);
  for(const file of inventory.files){const bytes=await read(file.path);assert.equal(file.size,bytes.length);assert.equal(file.sha256,createHash('sha256').update(bytes).digest('hex'));}
- for(const name of ['activities','activity-worker','achievements','core','panel-wire','panel-scopes'])assert.deepEqual(await read('sdk/'+name+'.js'),await read('node_modules/@sharpichka/sdk/dist/'+name+'.js'));
+ for(const name of ['activities','activity-scopes','activity-worker','achievements','core','panel-wire','panel-scopes'])assert.deepEqual(await read('sdk/'+name+'.js'),await read('node_modules/@sharpichka/sdk/dist/'+name+'.js'));
  const worker=(await read(inventory.entrypoint)).toString();assert(!worker.includes('src/native/server/'));assert(!worker.includes('/tmp/'));assert(!worker.includes('sdk-050-activity-worker'));assert(!/\bimport\s*\(/.test(worker));
  assert(!/fetch\s*\(/.test((await read('demo/preview.mjs')).toString()));
 });

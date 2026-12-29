@@ -1,8 +1,11 @@
-import { record as plainRecord } from './core.js';
+import { exact, utcTime, record as plainRecord } from './core.js';
 import { BROKER_SCOPES } from './panel-scopes.js';
 function isBrokerScope(value) { return BROKER_SCOPES.some(scope => scope === value); }
 const encoder = new TextEncoder();
 const idPattern = /^[a-zA-Z0-9_-]{1,64}$/;
+export function isPanelAchievementCursor(value) {
+    return typeof value === 'string' && value.length >= 1 && value.length <= 128 && /^[a-zA-Z0-9._:-]+$/.test(value);
+}
 function record(value) {
     return typeof value === 'object' && value !== null && !Array.isArray(value) ? value : null;
 }
@@ -115,8 +118,16 @@ export function parseWorkerMessage(value, network) {
         return view ? { kind: 'render', view } : null;
     }
     const id = message['id'];
-    if (message['kind'] === 'scope' && exactKeys(message, ['kind', 'id', 'scope']) && typeof id === 'string' && idPattern.test(id) && isBrokerScope(message['scope'])) {
-        return { kind: 'scope', id, scope: message['scope'] };
+    if (message['kind'] === 'scope' && typeof id === 'string' && idPattern.test(id) && !/\s/.test(id) && isBrokerScope(message['scope'])) {
+        const scope = message['scope'];
+        const cursor = message['cursor'];
+        if (scope === 'achievements:definitions:read:all') {
+            if (!exact(message, ['kind', 'id', 'scope'], ['cursor']) ||
+                (Object.hasOwn(message, 'cursor') && !isPanelAchievementCursor(cursor)))
+                return null;
+            return { kind: 'scope', id, scope, ...(typeof cursor === 'string' ? { cursor } : {}) };
+        }
+        return exact(message, ['kind', 'id', 'scope']) ? { kind: 'scope', id, scope } : null;
     }
     if (message['kind'] !== 'request' || !exactKeys(message, ['kind', 'id', 'request']) ||
         typeof id !== 'string' || !idPattern.test(id) || /\s/.test(id))
@@ -184,6 +195,37 @@ export function runtimeScopeResponse(value, scope) {
             result.push({ title: item['title'], ...(catalog ? { description: item['description'] } : {}) });
         }
         return { ...(catalog ? { total } : {}), items: result };
+    }
+    if (scope === 'achievements:definitions:read:all' || scope === 'achievements:progress:read:profile') {
+        const definitions = scope === 'achievements:definitions:read:all';
+        const items = data['items'], nextCursor = data['nextCursor'];
+        if (!exact(data, definitions ? ['items', 'nextCursor'] : ['items']) ||
+            (definitions && nextCursor !== null && !isPanelAchievementCursor(nextCursor)) ||
+            !Array.isArray(items) || items.length > 50)
+            return null;
+        const ids = new Set();
+        const result = [];
+        for (const raw of Array.from(items)) {
+            const item = plainRecord(raw);
+            if (!item || !exact(item, definitions ? ['id', 'title', 'description'] : ['id', 'unlockedAt']) || !isPanelAchievementCursor(item['id']) ||
+                ids.has(item['id']))
+                return null;
+            ids.add(item['id']);
+            if (definitions) {
+                const title = item['title'], description = item['description'];
+                if (!bounded(title, 120) || !title.trim() || !bounded(description, 1000) ||
+                    /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/u.test(title + description))
+                    return null;
+                result.push({ id: item['id'], title, description });
+            }
+            else {
+                const unlockedAt = item['unlockedAt'];
+                if (unlockedAt !== null && !utcTime(unlockedAt))
+                    return null;
+                result.push({ id: item['id'], unlockedAt });
+            }
+        }
+        return definitions ? { items: result, nextCursor } : { items: result };
     }
     return exactKeys(data, ['count']) && count(data['count']) ? { count: data['count'] } : null;
 }
