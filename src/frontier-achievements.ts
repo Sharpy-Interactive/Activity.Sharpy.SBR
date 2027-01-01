@@ -12,7 +12,7 @@ export function frontierAchievementTierFromRank(rank: unknown): FrontierAchievem
 
 export type FrontierAchievementId = 'frontier-race' | 'frontier-completed' | 'frontier-bronze' | 'frontier-silver' | 'frontier-gold';
 type FrontierText = Readonly<{ en: string; ru: string; uk: string; be: string }>;
-interface FrontierDefinition<Id extends FrontierAchievementId = FrontierAchievementId> {
+export interface FrontierDefinition<Id extends FrontierAchievementId = FrontierAchievementId> {
   readonly id: Id;
   readonly title: FrontierText;
   readonly description: FrontierText;
